@@ -12,6 +12,7 @@ Built for data-center / AI-compute research (neoclouds, power, capacity), where 
 | **YTD vs quarter** | Capex in a 10-Q cash-flow statement is year-to-date. The tool derives Q2 = $14.117B − $7.695B = **$6.422B** and Q3 = **$9.441B**, then recomputes capex/revenue (2.49× → 2.58×). |
 | **Number not in the cited source** | "Crusoe 4.9 GW": none of the cited pages state it. One cited page instead says "1 GW operational, over 6 GW" (and elsewhere 12 GW). Marked `CONTESTED`, with the figures shown side by side and never averaged. |
 | **One blog as the only support** | "Taiwan AI data centers up to 4.1 GW by 2035": checked against 7 pages, and only one C-tier blog states it. Better sources say MOEA expects about **1 GW by 2030** (DCD). |
+| **Mixed metrics** | Nebius Q2 $582.3M is *total revenues*; the Q3 $973.8M often quoted next to it is the *AI-cloud segment*. Like-for-like Q3 total is **$980.8M**. Claims now require the metric name next to the number. |
 | **Ambiguous definitions** | "64% of power requests approved" holds **by capacity** (3,033 / 4,758 MW = 63.7%, per The Reporter). **By case count** it is 40 / 79 = **50.6%**. |
 | **Sources disagree on a fact** | Taipower's >5 MW freeze north of Taoyuan: DCD says August 2023, Taipei Times says September 2023. |
 

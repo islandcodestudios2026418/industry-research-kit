@@ -83,7 +83,7 @@ claims:
   - crwv_rev_q2
   formula: crwv_capex_q2 / crwv_rev_q2
 - id: nbis_rev_q2
-  statement: Nebius Q2 2026 revenue was $582.3M
+  statement: Nebius Q2 2026 total revenues were $582.3M
   entity: Nebius
   period: 2026 Q2
   value: 582.3e6
@@ -91,7 +91,7 @@ claims:
   cited:
   - https://blockwest.co/research/neocloud-scorecard-q2-2026-backlog-capex-debt-gpu-clouds/
   keywords:
-  - revenue
+  - Total revenues
   entity_domains:
   - nebius.com
   primary:
@@ -100,6 +100,20 @@ claims:
     form: 6-K
     filed_from: 2026-08-12
     filed_to: 2026-08-13
+- id: nbis_rev_q3_total
+  statement: Nebius Q3 2026 total revenues were $980.8M (like-for-like with the Q2 total)
+  entity: Nebius
+  period: 2026 Q3
+  value: 980800000.0
+  tolerance_pct: 0.5
+  keywords:
+  - Total revenues
+  primary:
+    kind: sec_text
+    ticker: NBIS
+    form: 6-K
+    filed_from: '2026-11-12'
+    filed_to: '2026-11-13'
 - id: nbis_rev_q3_aicloud
   statement: Nebius AI cloud revenue was $973.8M in Q3 2026 (newer than the report's Q2 figure)
   entity: Nebius
@@ -107,7 +121,7 @@ claims:
   value: 973.8e6
   tolerance_pct: 0.5
   keywords:
-  - revenue
+  - AI cloud business
   primary:
     kind: sec_text
     ticker: NBIS
