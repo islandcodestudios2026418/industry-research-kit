@@ -48,6 +48,12 @@ python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
 
 SEC requests use a generic identity; set `IRK_SEC_IDENTITY="name contact"` to use your own.
 
+## License and third-party software
+
+MIT-licensed (see `LICENSE`). No third-party code is bundled: pip installs the dependencies from `requirements.txt`, and each keeps its own license. The direct dependencies are edgartools (MIT), trafilatura (Apache-2.0), ddgs (MIT), DuckDB (MIT), Pydantic (MIT), requests-cache (BSD-2-Clause), tenacity (Apache-2.0), Jinja2 (BSD-3-Clause), PyYAML (MIT) and pytest (MIT). A scan of all 72 installed packages found no GPL or AGPL licenses.
+
+Data: SEC EDGAR filings are public. Cited pages are fetched only to check whether they state a figure. Their contents stay in the git-ignored local cache and are never redistributed; reports contain only URLs, figures and verdicts. Sites that block automated access are recorded as "could not fetch", and no attempt is made to get around the block.
+
 ## Layout
 
 ```
