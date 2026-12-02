@@ -1,0 +1,10 @@
+edgartools
+trafilatura
+ddgs
+duckdb
+pydantic>=2
+requests-cache
+tenacity
+jinja2
+pyyaml
+pytest

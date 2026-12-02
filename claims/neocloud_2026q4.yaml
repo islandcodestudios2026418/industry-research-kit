@@ -1,0 +1,321 @@
+title: Claim verification — Neoclouds & APAC AI data centers (Dec 2026)
+claims:
+- id: crwv_rev_q2
+  statement: CoreWeave Q2 2026 revenue was about $2.58B
+  entity: CoreWeave
+  period: 2026 Q2
+  value: 2.58e9
+  cited:
+  - https://blockwest.co/research/neocloud-scorecard-q2-2026-backlog-capex-debt-gpu-clouds/
+  keywords:
+  - revenue
+  - CoreWeave
+  primary:
+    kind: sec_xbrl
+    ticker: CRWV
+    concept: us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax
+    period_end: 2026-06-30
+    measure: quarter
+- id: crwv_rev_fy2025
+  statement: CoreWeave 2025 revenue was about $5.1B
+  entity: CoreWeave
+  period: FY2025
+  value: 5.1e9
+  tolerance_pct: 3
+  cited:
+  - https://blog.prompt20.com/posts/neoclouds-complete-guide/
+  keywords:
+  - revenue
+  - '2025'
+  primary:
+    kind: sec_xbrl
+    ticker: CRWV
+    concept: us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax
+    period_end: 2025-12-31
+    measure: year
+    form: 10-K
+- id: crwv_capex_q2
+  statement: CoreWeave spent about $6.4B cash on property and equipment in Q2 2026
+  entity: CoreWeave
+  period: 2026 Q2
+  value: 6.4e9
+  tolerance_pct: 3
+  cited:
+  - https://blockwest.co/research/neocloud-scorecard-q2-2026-backlog-capex-debt-gpu-clouds/
+  keywords:
+  - capex
+  - property
+  - equipment
+  primary:
+    kind: sec_xbrl
+    ticker: CRWV
+    concept: us-gaap:PaymentsToAcquirePropertyPlantAndEquipment
+    period_end: 2026-06-30
+    measure: quarter
+    cumulative: true
+- id: crwv_backlog_q2
+  statement: CoreWeave backlog (remaining performance obligations) about $104B
+  entity: CoreWeave
+  period: '2026-06-30'
+  value: 1.04e11
+  tolerance_pct: 1
+  cited:
+  - https://blockwest.co/research/neocloud-scorecard-q2-2026-backlog-capex-debt-gpu-clouds/
+  - https://blog.prompt20.com/posts/neoclouds-complete-guide/
+  keywords:
+  - backlog
+  - CoreWeave
+  primary:
+    kind: sec_xbrl
+    ticker: CRWV
+    concept: us-gaap:RevenueRemainingPerformanceObligation
+    period_end: 2026-06-30
+    measure: instant
+- id: crwv_capex_to_rev_q2
+  statement: CoreWeave Q2 capex was about 2.5x revenue
+  entity: CoreWeave
+  period: 2026 Q2
+  value: 2.5
+  unit: x
+  tolerance_pct: 4
+  derived_from:
+  - crwv_capex_q2
+  - crwv_rev_q2
+  formula: crwv_capex_q2 / crwv_rev_q2
+- id: nbis_rev_q2
+  statement: Nebius Q2 2026 revenue was $582.3M
+  entity: Nebius
+  period: 2026 Q2
+  value: 582.3e6
+  tolerance_pct: 0.5
+  cited:
+  - https://blockwest.co/research/neocloud-scorecard-q2-2026-backlog-capex-debt-gpu-clouds/
+  keywords:
+  - revenue
+  entity_domains:
+  - nebius.com
+  primary:
+    kind: sec_text
+    ticker: NBIS
+    form: 6-K
+    filed_from: 2026-08-12
+    filed_to: 2026-08-13
+- id: nbis_rev_q3_aicloud
+  statement: Nebius AI cloud revenue was $973.8M in Q3 2026 (newer than the report's Q2 figure)
+  entity: Nebius
+  period: 2026 Q3
+  value: 973.8e6
+  tolerance_pct: 0.5
+  keywords:
+  - revenue
+  primary:
+    kind: sec_text
+    ticker: NBIS
+    form: 6-K
+    filed_from: 2026-11-12
+    filed_to: 2026-11-13
+- id: nbis_capex_to_rev_q2
+  statement: Nebius Q2 capex was about 9.7x revenue
+  entity: Nebius
+  period: 2026 Q2
+  value: 9.7
+  unit: x
+  tolerance_pct: 3
+  cited:
+  - https://blockwest.co/research/neocloud-scorecard-q2-2026-backlog-capex-debt-gpu-clouds/
+  keywords:
+  - Nebius
+  - capex
+- id: lambda_backlog
+  statement: Lambda backlog is about $50B
+  entity: Lambda
+  value: 50e9
+  cited:
+  - https://www.forbes.com/sites/jonmarkman/2026/09/01/anthropic-books-35-billion-to-nvidia-backed-lambda-for-cloud-capacity/
+  - https://www.everyoneneedsasamwise.com/articles/lambda-4b-raise-anthropic-backlog-2026
+  - https://quantlogix.ai/quantlogix-ipo-brief-lambda-2026-08-15
+  - https://theoutpost.ai/news-story/lambda-secures-4b-funding-round-with-50b-backlog-ahead-of-2027-ipo-31831/
+  keywords:
+  - backlog
+  - Lambda
+- id: lambda_anthropic
+  statement: About $35B of Lambda's backlog is from Anthropic
+  entity: Lambda
+  value: 35e9
+  cited:
+  - https://www.forbes.com/sites/jonmarkman/2026/09/01/anthropic-books-35-billion-to-nvidia-backed-lambda-for-cloud-capacity/
+  - https://blog.pebblous.ai/blog/lambda-backlog-anthropic-concentration/en/
+  keywords:
+  - Anthropic
+- id: crusoe_capacity
+  statement: Crusoe has about 4.9 GW of capacity (other sources say 6 GW+)
+  entity: Crusoe
+  value: 4.9e9
+  unit: W
+  tolerance_pct: 1
+  cited:
+  - https://blog.prompt20.com/posts/neoclouds-complete-guide/
+  - https://www.amcompute.com/gpu-risk/neocloud-list
+  conflicting:
+  - value: 6000000000.0
+    url: https://sobalabs.ai/blog/top-5-neoclouds/
+  - value: 6000000000.0
+    url: https://www.useluminix.com/reports/industry-analysis/deep-dive-on-the-neocloud-gpu-rental-industry-coreweave-lambda-crusoe
+  keywords:
+  - Crusoe
+- id: crusoe_valuation
+  statement: Crusoe valued at about $30.9B (Sep 2026 round)
+  entity: Crusoe
+  value: 30.9e9
+  tolerance_pct: 1
+  cited:
+  - https://blog.prompt20.com/posts/neoclouds-complete-guide/
+  - https://alabia.com.br/insights/ia/gpu-cloud-2026-coreweave-nebius-lambda-crusoe-groq/
+  keywords:
+  - Crusoe
+  - valuation
+  - valued
+- id: h100_price_mar2026
+  statement: Average H100 rental price reached about $2.35/GPU-hour by March 2026 (from $1.70 in Oct 2025)
+  entity: GPU rental market
+  value: 2.35
+  tolerance_pct: 1
+  cited:
+  - https://cryptobriefing.com/nvidia-h100-gpu-rental-costs-surge/
+  - https://akash.network/the-bid/h100-rental-price-2026-cost-per-hour/
+  keywords:
+  - H100
+- id: tw_aidc_power_2035
+  statement: Taiwan AI data centers may draw up to about 4.1 GW by 2035 (Energy Administration)
+  entity: Taiwan
+  value: 4.1e9
+  unit: W
+  tolerance_pct: 1
+  cited:
+  - https://www.eco-business.com/news/taiwan-raises-power-demand-forecast-on-ai-chip-industry-growth/
+  - https://www.tgr.tw/en/p/ai-power-surge
+  - https://safeguard.sh/resources/blog/apac-ai-data-centres-2026-regional-overview-power-policy-capacity
+  - https://www.taipeitimes.com/News/biz/archives/2026/07/16/2003860797
+  - https://www.datacenterdynamics.com/en/news/data-center-power-demand-in-taiwan-set-to-surge-eightfold-by-2030-report/
+  - https://www.twreporter.org/a/data-center-electricity-demand-english
+  keywords:
+  - data cent
+  - AI
+- id: tw_reserve_2029
+  statement: Taiwan's night-time reserve margin is projected at about 7.1% in 2029
+  entity: Taiwan
+  value: 7.1
+  unit: pct
+  tolerance_pct: 1
+  cited:
+  - https://www.eco-business.com/news/taiwan-raises-power-demand-forecast-on-ai-chip-industry-growth/
+  - https://www.tgr.tw/en/p/ai-power-surge
+  - https://www.taipeitimes.com/News/biz/archives/2026/07/16/2003860797
+  keywords:
+  - reserve
+- id: tw_power_approval
+  statement: About 64% of Taiwan AI data-center power requests were approved
+  entity: Taiwan
+  value: 64
+  unit: pct
+  tolerance_pct: 1
+  cited:
+  - https://www.dcmarketinsights.com/report/taiwan-ai-data-center-market
+  keywords:
+  - power
+  - approv
+- id: foxconn_aif_power
+  statement: Foxconn's Taiwan AI factory will eventually reach 100 MW
+  entity: Foxconn / NVIDIA
+  value: 1.0e8
+  unit: W
+  tolerance_pct: 1
+  cited:
+  - https://nvidianews.nvidia.com/news/foxconn-builds-ai-factory-in-partnership-with-taiwan-and-nvidia
+  - https://www.theregister.com/2025/05/19/taiwan_nvidia_ai_factory/
+  - https://www.cnbc.com/2025/05/20/taiwans-foxconn-ai-data-center-with-nvidia-to-have-100-mw-of-power.html
+  - https://www.techinasia.com/foxconn-nvidia-to-build-ai-center-with-100-mw-capacity
+  keywords:
+  - Foxconn
+  - AI factory
+  - power
+  entity_domains:
+  - nvidia.com
+- id: nchc_gpus
+  statement: Taiwan NCHC's new supercomputer will use over 10,000 Blackwell GPUs
+  entity: NCHC / NVIDIA
+  value: 10000
+  unit: count
+  tolerance_pct: 0.5
+  cited:
+  - https://nvidianews.nvidia.com/news/foxconn-builds-ai-factory-in-partnership-with-taiwan-and-nvidia
+  - https://www.theregister.com/2025/05/19/taiwan_nvidia_ai_factory/
+  keywords:
+  - Blackwell
+  - GPU
+  entity_domains:
+  - nvidia.com
+- id: crusoe_capacity_alt
+  statement: 'Crusoe: about 1 GW operational and over 6 GW contracted'
+  entity: Crusoe
+  value: 6000000000.0
+  unit: W
+  tolerance_pct: 1
+  cited:
+  - https://blog.prompt20.com/posts/neoclouds-complete-guide/
+  - https://sobalabs.ai/blog/top-5-neoclouds/
+  - https://www.useluminix.com/reports/industry-analysis/deep-dive-on-the-neocloud-gpu-rental-industry-coreweave-lambda-crusoe
+  conflicting:
+  - value: 12000000000.0
+    url: https://blog.prompt20.com/posts/neoclouds-complete-guide/
+  keywords:
+  - Crusoe
+- id: tw_moea_aidc_2030
+  statement: 'MOEA forecast: AI data centers and computing facilities in Taiwan could need about 1 GW by 2030'
+  entity: Taiwan
+  value: 1000000000.0
+  unit: W
+  tolerance_pct: 1
+  cited:
+  - https://www.datacenterdynamics.com/en/news/data-center-power-demand-in-taiwan-set-to-surge-eightfold-by-2030-report/
+  keywords:
+  - '2030'
+  - AI
+- id: tw_apps_mw
+  statement: As of Nov 2025, Taipower received 79 AI data-center applications totalling about 4,758 MW
+  entity: Taiwan / Taipower
+  value: 4758000000.0
+  unit: W
+  tolerance_pct: 0.5
+  cited:
+  - https://www.twreporter.org/a/data-center-electricity-demand-english
+  keywords:
+  - application
+- id: tw_approved_mw
+  statement: 40 of those applications, about 3,033 MW, were approved
+  entity: Taiwan / Taipower
+  value: 3033000000.0
+  unit: W
+  tolerance_pct: 0.5
+  cited:
+  - https://www.twreporter.org/a/data-center-electricity-demand-english
+  keywords:
+  - approved
+- id: tw_approval_by_mw
+  statement: Approval rate by capacity (3,033 / 4,758 MW)
+  entity: Taiwan / Taipower
+  value: 63.7
+  unit: pct
+  tolerance_pct: 1
+  derived_from:
+  - tw_approved_mw
+  - tw_apps_mw
+  formula: tw_approved_mw / tw_apps_mw * 100
+- id: tw_approval_by_count
+  statement: Approval rate by number of cases (40 / 79) — what "64% approved" does NOT mean
+  entity: Taiwan / Taipower
+  value: 50.6
+  unit: pct
+  tolerance_pct: 1
+  derived_from: []
+  formula: 40 / 79 * 100
