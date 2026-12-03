@@ -16,6 +16,9 @@ import pandas as pd
 import yaml
 from mcp.server.mcpserver import MCPServer
 
+from .config import load_keys
+
+load_keys()  # MCP clients may start the server with a minimal environment
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = ROOT / "registry" / "official_accounts.yaml"
 
@@ -54,6 +57,12 @@ def _find(name_or_handle: str) -> dict | None:
         if k in (a["handle"].lower(), a["name"].lower(), str(a.get("ticker", "")).lower()):
             return a
     return None
+
+
+@server.tool()
+def key_status() -> dict:
+    """Which official-data API keys are configured (true/false only; values are never returned)."""
+    return load_keys()
 
 
 @server.tool()
@@ -124,12 +133,16 @@ def taiwan_monthly_revenue(stock_id: str, months: int = 15) -> dict:
 
 @server.tool()
 def official_series(provider: str, series_id: str, last: int = 24) -> dict:
-    """A government series from the agency's own endpoint: provider fred, bls or eia."""
+    """A government series from the agency's own endpoint: provider fred, bls, eia, or census (series_id =
+    a column of the private construction table: 'Data center', 'Office', 'Power', 'Manufacturing')."""
     from .sources import official
     if provider == "fred":
         obs, label, _ = official.fred_obs(series_id)
     elif provider == "bls":
         obs, label = official.bls_obs(series_id, date.today().year - 3, date.today().year)
+    elif provider == "census":
+        from .sources import census
+        obs, label, _ = census.construction_series(series_id)
     else:
         obs, label = official.eia_obs(series_id)
     return {"source": label, "observations": [{"date": str(d), "value": v} for d, v in obs[-last:]]}
@@ -324,6 +337,37 @@ def market_prices(tickers: str, days: int = 365) -> dict:
                       "chg_3m_pct": market.pct_change_over(s, 91), "chg_1y_pct": market.pct_change_over(s, 365)}
     return {"source": "Yahoo via yfinance (secondary)", "summary": summary,
             "missing": missing, "note": "missing = no data from Yahoo after retries (rate limit or bad ticker)"}
+
+
+@server.tool()
+def data_center_construction(months: int = 24) -> dict:
+    """US private data-center construction spending (Census, seasonally adjusted annual rate, USD),
+    with preliminary/revised flags. Also: column='Office', 'Power', 'Manufacturing' via official_series."""
+    from .sources import census
+    obs, label, status = census.construction_series("Data center")
+    return {"source": label, "unit": "USD, seasonally adjusted annual rate",
+            "observations": [{"month": str(d)[:7], "value": v, "status": status.get(str(d), "final")}
+                             for d, v in obs[-months:]]}
+
+
+@server.tool()
+def us_imports_by_country(hs: str = "847150", month: str = "") -> dict:
+    """US monthly imports of one HS product by country (Census). 847150 servers/processing units,
+    847330 computer parts, 854231 processors (GPUs/CPUs), 854232 memory. month='YYYY-MM' (default: 3 months ago,
+    since trade data is released with about a 5-week lag)."""
+    from .sources import census
+    if not month:
+        m = date.today().replace(day=1) - timedelta(days=60)
+        month = f"{m.year}-{m.month:02d}"
+    return census.imports_by_country(hs, month)
+
+
+@server.tool()
+def korea_financials(company: str = "SK hynix", year: int = 0, report: str = "Q3") -> dict:
+    """Key consolidated accounts of SK hynix or Samsung Electronics (or any OpenDART corp code) from
+    their periodic report: report Q1, H1, Q3 or FY. Amounts in KRW."""
+    from .sources import dart
+    return dart.key_accounts(company, year or date.today().year, report)
 
 
 def main() -> None:

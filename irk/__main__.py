@@ -15,6 +15,8 @@ from .verify import gather_web_evidence, judge
 
 
 def main(argv=None) -> int:
+    from .config import load_keys
+    load_keys()
     ap = argparse.ArgumentParser()
     ap.add_argument("claims")
     ap.add_argument("--out", default="reports")

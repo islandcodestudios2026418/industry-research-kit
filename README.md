@@ -53,7 +53,9 @@ primary: {kind: series, provider: eia, series_id: ELEC.SALES.US-ALL.M, obs_date:
 primary: {kind: sec_13f, ticker: '0001067983', cusip: '037833100', period_end: 2026-09-30, field: shares}
 ```
 
-Series are read from the agency's own endpoint. Free keys, set as environment variables in your own shell: `IRK_FRED_API_KEY` (adds the revision check), `IRK_BLS_API_KEY` (v2 limits instead of 25 queries/day), `IRK_EIA_API_KEY` (required for EIA). FRED and BLS work without a key.
+Series are read from the agency's own endpoint. Free keys, set as user environment variables in your own shell (`setx IRK_...`): `IRK_FRED_API_KEY` (adds the first-release revision check), `IRK_BLS_API_KEY` (v2 limits instead of 25 queries/day), `IRK_EIA_API_KEY` (required for EIA), `IRK_CENSUS_API_KEY` (imports by HS code and country), `IRK_DART_API_KEY` (Korean filings: SK hynix, Samsung). FRED and BLS work without a key. On Windows the tools read missing keys from the user environment, so an MCP client that starts the server with a minimal environment still works; `key_status` reports which keys are set, never their values.
+
+Data-center construction comes from the Census private construction spreadsheet, which has a separate "Data center" column (the Census API only has the broad "Office" category); `provider: census` with `series_id: Data center` works in claims, the watchlist and the journal.
 
 Raw data for analysis goes to `data/` (git-ignored), with a `.source.txt` next to each file:
 

@@ -81,6 +81,8 @@ def watchlist(path: str) -> int:
 
 
 def main(argv=None) -> int:
+    from .config import load_keys
+    load_keys()
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("series"); s.add_argument("provider", choices=["fred", "bls", "eia"]); s.add_argument("id")

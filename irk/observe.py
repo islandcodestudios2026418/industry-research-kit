@@ -27,7 +27,7 @@ class Metric(BaseModel):
     ticker: Optional[str] = None        # sec_quarter
     concept: Optional[str] = None
     cumulative: bool = False
-    provider: Optional[Literal["fred", "bls", "eia"]] = None  # series
+    provider: Optional[Literal["fred", "bls", "eia", "census"]] = None  # series
     series_id: Optional[str] = None
     target: date                        # month (first day) or quarter end being judged
 
@@ -87,6 +87,10 @@ def fetch(m: Metric) -> tuple[list[tuple[date, float]], str]:
         return obs, label
     if m.provider == "bls":
         return official.bls_obs(m.series_id, m.target.year - 2, date.today().year)
+    if m.provider == "census":  # series_id = column of the private construction table, e.g. "Data center"
+        from .sources import census
+        obs, label, _ = census.construction_series(m.series_id)
+        return obs, label
     return official.eia_obs(m.series_id)
 
 
@@ -126,6 +130,8 @@ def render_md(title: str, rows: list[dict]) -> str:
 
 
 def main(argv=None) -> int:
+    from .config import load_keys
+    load_keys()
     ap = argparse.ArgumentParser()
     ap.add_argument("journal")
     ap.add_argument("--out", default="reports")

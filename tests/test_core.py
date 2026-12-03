@@ -214,3 +214,22 @@ def test_x_cache_returns_stale_copy(tmp_path, monkeypatch):
     assert ms._x_cache("k", [{"t": 1}]) == ([{"t": 1}], {})
     items, meta = ms._x_cache("k", [])
     assert items == [{"t": 1}] and meta["stale"] is True
+
+
+# ---------- Census / DART helpers ----------
+from irk.sources.census import is_country, parse_month
+
+
+def test_census_month_and_country_codes():
+    assert parse_month("Oct-26p") == (date(2026, 10, 1), "preliminary")
+    assert parse_month("Sep-26r") == (date(2026, 9, 1), "revised")
+    assert parse_month("Jul-26") == (date(2026, 7, 1), "final")
+    assert is_country("2010") and is_country("5830")
+    assert not is_country("0026") and not is_country("1XXX") and not is_country("-")
+
+
+def test_eia_value_field_named_by_measure():
+    from irk.sources.official import eia_value
+    assert eia_value({"period": "2026-09", "stateid": "US", "sales": 379304.9, "sales-units": "million kWh"}) == 379304.9
+    assert eia_value({"period": "2026-09", "value": "5"}) == 5.0
+    assert eia_value({"period": "2026-09", "stateDescription": "U.S. Total"}) is None

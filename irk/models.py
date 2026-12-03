@@ -37,7 +37,7 @@ class PrimarySpec(BaseModel):
     form: str = "10-Q"
     cumulative: bool = False          # cash-flow items are reported year-to-date
     # series: official government time series
-    provider: Optional[Literal["fred", "bls", "eia"]] = None
+    provider: Optional[Literal["fred", "bls", "eia", "census"]] = None
     series_id: Optional[str] = None   # e.g. PAYEMS (FRED), CES0000000001 (BLS), ELEC.SALES.US-ALL.M (EIA)
     obs_date: Optional[date] = None   # observation date (monthly series: first of the month)
     scale: float = 1.0                # series unit -> claim unit, e.g. 1000 for "thousands of persons"

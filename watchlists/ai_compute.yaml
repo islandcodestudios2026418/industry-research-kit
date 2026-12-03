@@ -35,7 +35,7 @@ links:
   - {name: TSMC 台積電, country: TW, kind: tw_revenue, stock_id: "2330"}
   - {name: ASE 日月光投控, country: TW, kind: tw_revenue, stock_id: "3711"}
   - {name: Micron (HBM), country: US, kind: sec_quarter, ticker: MU, concept: *rev}
-  - {name: SK hynix / Samsung (HBM), country: KR, kind: manual, source: "OpenDART filings (free key) or IR PDFs via Agent Reach"}
+  - {name: SK hynix / Samsung (HBM), country: KR, kind: manual, source: "OpenDART key accounts: MCP tool korea_financials (quarterly reports)"}
   - {name: Semiconductor production index, country: US, kind: series, provider: fred, series_id: IPG3344S}
 - name: Servers and ODMs
   relevance: 3
@@ -67,7 +67,7 @@ links:
   - {name: Delta 台達電, country: TW, kind: tw_revenue, stock_id: "2308"}
   - {name: AVC 奇鋐, country: TW, kind: tw_revenue, stock_id: "3017"}
   - {name: Auras 雙鴻, country: TW, kind: tw_revenue, stock_id: "3324"}
-  - {name: US electricity retail sales, country: US, kind: manual, source: "EIA API (IRK_EIA_API_KEY)"}
+  - {name: US electricity retail sales, country: US, kind: series, provider: eia, series_id: ELEC.SALES.US-ALL.M}
 - name: Prices, rates, macro
   relevance: 2
   items:
@@ -76,5 +76,5 @@ links:
   - {name: Private construction spending, country: US, kind: series, provider: fred, series_id: TLPRVCONS}
   - {name: 10-year Treasury yield, country: US, kind: series, provider: fred, series_id: DGS10}
   - {name: Korea total exports (OECD), country: KR, kind: series, provider: fred, series_id: XTEXVA01KRM667S}
-  - {name: Data-center construction spending, country: US, kind: manual, source: "Census VIP API (free key)"}
-  - {name: Server/GPU imports by country (HS 8471, 8473, 854231), country: US, kind: manual, source: "Census trade API (free key)"}
+  - {name: Data-center construction spending, country: US, kind: series, provider: census, series_id: Data center}
+  - {name: Server/GPU imports by country (HS 847150, 854231), country: US, kind: manual, source: "Census trade API: MCP tool us_imports_by_country"}

@@ -87,9 +87,12 @@ def fred_obs(series_id: str) -> tuple[list[tuple[date, float]], str, list[tuple[
         from fredapi import Fred
         fred = Fred(api_key=key)
         s = fred.get_series(series_id)
-        first = fred.get_series_first_release(series_id)
-        return ([(d.date(), float(v)) for d, v in s.items()], f"FRED {series_id} (API)",
-                [(d.date(), float(v)) for d, v in first.items()])
+        try:
+            first = fred.get_series_first_release(series_id)
+            first_obs = [(d.date(), float(v)) for d, v in first.items()]
+        except ValueError:  # daily series exceed FRED's 2,000-vintage limit; market rates are not revised
+            first_obs = None
+        return ([(d.date(), float(v)) for d, v in s.items()], f"FRED {series_id} (API)", first_obs)
     text = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}").text
     df = pd.read_csv(io.StringIO(text))
     df[series_id] = pd.to_numeric(df[series_id], errors="coerce")  # "." marks missing
@@ -111,6 +114,20 @@ def bls_obs(series_id: str, start_year: int, end_year: int) -> tuple[list[tuple[
     return bls_rows_to_obs(j["Results"]["series"][0]["data"]), f"BLS {series_id} (API {ver})"
 
 
+def eia_value(row: dict) -> float | None:
+    """EIA v2 names the data field after the measure ('sales', 'price', 'generation'), not 'value'."""
+    if row.get("value") is not None:
+        return float(row["value"])
+    for k, v in row.items():
+        if k == "period" or k.endswith("-units") or k.endswith("id") or isinstance(v, bool):
+            continue
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
 def eia_obs(series_id: str) -> tuple[list[tuple[date, float]], str]:
     key = os.environ.get("IRK_EIA_API_KEY")
     if not key:
@@ -120,8 +137,10 @@ def eia_obs(series_id: str) -> tuple[list[tuple[date, float]], str]:
     for r in j["response"]["data"]:
         p = str(r["period"])
         d = date(int(p[:4]), int(p[5:7]) if len(p) >= 7 else 1, int(p[8:10]) if len(p) >= 10 else 1)
-        out.append((d, float(r["value"])) if r.get("value") is not None else (d, None))
-    return out, f"EIA {series_id} (API v2)"
+        v = eia_value(r)
+        if v is not None:
+            out.append((d, v))
+    return sorted(out), f"EIA {series_id} (API v2)"  # API returns newest first
 
 
 def series_value(provider: str, series_id: str, obs_date: date, scale: float = 1.0) -> dict:
@@ -132,6 +151,9 @@ def series_value(provider: str, series_id: str, obs_date: date, scale: float = 1
         obs, label = bls_obs(series_id, obs_date.year - 1, date.today().year)
     elif provider == "eia":
         obs, label = eia_obs(series_id)
+    elif provider == "census":
+        from .census import construction_series
+        obs, label, _ = construction_series(series_id)
     else:
         raise ValueError(f"unknown provider {provider}")
     res = series_lookup(obs, obs_date, scale, label)
@@ -139,7 +161,7 @@ def series_value(provider: str, series_id: str, obs_date: date, scale: float = 1
         fr = [v for d, v in first if d == obs_date]
         if fr and res["value"] is not None and abs(fr[0] * scale - res["value"]) > 1e-9:
             res["first_release"] = fr[0] * scale
-            res["source"] += f"; first release was {fr[0] * scale:,.4g} (revised since)"
+            res["source"] += f"; first release was {fr[0] * scale:,.0f}, now {res['value']:,.0f} (revised since)"
     return res
 
 
