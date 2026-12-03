@@ -1,0 +1,45 @@
+# Official X accounts, checked live with `agent-reach twitter profile <handle>` on 2026-12-03.
+# verified_by:
+#   profile_url_domain - the X profile links to the organization's own domain (strongest)
+#   name_bio_followers - no own-domain link; name, bio and follower count match (weaker, re-check)
+# The blue check is not used: it can be bought. A post is a lead, never evidence.
+# Rejected: @eaton is a personal account (links eaton.fyi), not Eaton Corporation.
+accounts:
+# --- companies: demand, neoclouds, chips, memory, servers, networking, power ---
+- {name: NVIDIA, handle: nvidia, ticker: NVDA, group: company, domain: nvidia.com, verified_by: profile_url_domain, followers: 2789501}
+- {name: CoreWeave, handle: CoreWeave, ticker: CRWV, group: company, domain: coreweave.com, verified_by: profile_url_domain, followers: 32524}
+- {name: Nebius, handle: nebiusai, ticker: NBIS, group: company, domain: nebius.com, verified_by: profile_url_domain, followers: 45987}
+- {name: Microsoft, handle: Microsoft, ticker: MSFT, group: company, domain: microsoft.com, verified_by: name_bio_followers, followers: 13058250}
+- {name: Google, handle: Google, ticker: GOOGL, group: company, domain: blog.google, verified_by: profile_url_domain, followers: 31838695}
+- {name: Amazon, handle: amazon, ticker: AMZN, group: company, domain: amazon.com, verified_by: profile_url_domain, followers: 5848436}
+- {name: Meta, handle: Meta, ticker: META, group: company, domain: meta.com, verified_by: profile_url_domain, followers: 9826017}
+- {name: Oracle, handle: Oracle, ticker: ORCL, group: company, domain: oracle.com, verified_by: profile_url_domain, followers: 832440}
+- {name: AMD, handle: AMD, ticker: AMD, group: company, domain: amd.com, verified_by: profile_url_domain, followers: 1318191}
+- {name: Broadcom, handle: Broadcom, ticker: AVGO, group: company, domain: broadcom.com, verified_by: profile_url_domain, followers: 67851}
+- {name: Micron Technology, handle: MicronTech, ticker: MU, group: company, domain: micron.com, verified_by: profile_url_domain, followers: 67387}
+- {name: Marvell Technology, handle: MarvellTech, ticker: MRVL, group: company, domain: marvell.com, verified_by: profile_url_domain, followers: 18942}
+- {name: Supermicro, handle: Supermicro, ticker: SMCI, group: company, domain: supermicro.com, verified_by: profile_url_domain, followers: 94212}
+- {name: Dell Technologies, handle: Dell, ticker: DELL, group: company, domain: dell.com, verified_by: profile_url_domain, followers: 802176}
+- {name: Arista Networks, handle: AristaNetworks, ticker: ANET, group: company, domain: arista.com, verified_by: profile_url_domain, followers: 19565}
+- {name: Vertiv, handle: Vertiv, ticker: VRT, group: company, domain: vertiv.com, verified_by: profile_url_domain, followers: 12159}
+- {name: ASML, handle: ASMLcompany, ticker: ASML, group: company, domain: asml.com, verified_by: profile_url_domain, followers: 64300}
+- {name: Intel, handle: Intel, ticker: INTC, group: company, domain: intel.com, verified_by: profile_url_domain, followers: 4446654}
+- {name: Arm, handle: Arm, ticker: ARM, group: company, domain: arm.com, verified_by: profile_url_domain, followers: 102122}
+- {name: Samsung Electronics, handle: Samsung, ticker: "005930.KS", group: company, domain: samsung.com, verified_by: profile_url_domain, followers: 762422}
+- {name: SK hynix, handle: SKhynix, ticker: "000660.KS", group: company, domain: skhynix.com, verified_by: name_bio_followers, followers: 23842}
+- {name: Qualcomm Research, handle: QCOMResearch, ticker: QCOM, group: company, domain: qualcomm.com, verified_by: profile_url_domain, followers: 69039}
+# --- US agencies ---
+- {name: FERC, handle: FERC, group: agency, domain: ferc.gov, verified_by: profile_url_domain, followers: 45436}
+- {name: US Department of Energy, handle: ENERGY, group: agency, domain: energy.gov, verified_by: profile_url_domain, followers: 908039}
+- {name: US Treasury, handle: USTreasury, group: agency, domain: treasury.gov, verified_by: profile_url_domain, followers: 1169139}
+# --- people: executives and investors (their own views, not company statements) ---
+- {name: Satya Nadella, handle: satyanadella, group: person, role: "CEO, Microsoft", verified_by: name_bio_followers, followers: 9538359}
+- {name: Sundar Pichai, handle: sundarpichai, group: person, role: "CEO, Google and Alphabet", verified_by: name_bio_followers, followers: 11866506}
+- {name: Andy Jassy, handle: ajassy, group: person, role: "CEO, Amazon", verified_by: name_bio_followers, followers: 5812646}
+- {name: Cathie Wood, handle: CathieDWood, group: person, role: "CEO/CIO, ARK Invest", verified_by: profile_url_domain, followers: 3029788}
+- {name: ARK Invest, handle: ARKInvest, group: person, role: "asset manager", verified_by: name_bio_followers, followers: 822261}
+- {name: Bill Ackman, handle: BillAckman, group: person, role: "CEO, Pershing Square", verified_by: name_bio_followers, followers: 3104311}
+- {name: Ray Dalio, handle: RayDalio, group: person, role: "founder, Bridgewater", verified_by: name_bio_followers, followers: 2602722}
+- {name: Michael Burry, handle: michaeljburry, group: person, role: "investor (display name 'Cassandra Unchained')", verified_by: name_bio_followers, followers: 2140091}
+- {name: Mohamed El-Erian, handle: elerianm, group: person, role: "economist, Allianz adviser", verified_by: profile_url_domain, followers: 1120612}
+- {name: Liz Ann Sonders, handle: LizAnnSonders, group: person, role: "Chief Investment Strategist, Schwab", verified_by: profile_url_domain, followers: 894148}

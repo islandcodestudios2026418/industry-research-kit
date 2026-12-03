@@ -1,0 +1,236 @@
+"""Issachar research tools as an MCP server (stdio).
+
+    .venv/Scripts/python -m irk.mcp_server
+
+Tools are read-only. Official accounts come from registry/official_accounts.yaml, where a handle
+counts as official only if its X profile links to the organization's own domain (checked live).
+X posts are leads; filings and agency data are evidence. Every result carries its source.
+"""
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+
+import yaml
+from mcp.server.mcpserver import MCPServer
+
+ROOT = Path(__file__).resolve().parent.parent
+REGISTRY = ROOT / "registry" / "official_accounts.yaml"
+
+server = MCPServer(
+    name="issachar-research",
+    instructions=(
+        "Industry research tools for the AI compute supply chain. Primary sources settle numbers: "
+        "SEC filings, agency series, company press releases filed with the SEC. X posts, including "
+        "official accounts, are leads to be checked against a filing or release, never evidence by "
+        "themselves. Quote the source returned with each result."),
+)
+
+
+def _registry() -> list[dict]:
+    return yaml.safe_load(REGISTRY.read_text(encoding="utf-8"))["accounts"]
+
+
+def _find(name_or_handle: str) -> dict | None:
+    k = name_or_handle.lower().lstrip("@")
+    for a in _registry():
+        if k in (a["handle"].lower(), a["name"].lower(), str(a.get("ticker", "")).lower()):
+            return a
+    return None
+
+
+@server.tool()
+def list_official_accounts(group: str = "") -> list[dict]:
+    """Official X accounts in the registry (companies, US agencies, investors), optionally one group:
+    company, agency, person. Each entry says how it was verified."""
+    return [a for a in _registry() if not group or a["group"] == group]
+
+
+@server.tool()
+def official_posts(account: str, limit: int = 10) -> dict:
+    """Recent posts of one registered official account, by name, handle or ticker (e.g. 'NVIDIA',
+    'CoreWeave', 'BLS_gov', 'CRWV'). Unregistered handles are refused: use x_search for those."""
+    from .sources import reach
+    a = _find(account)
+    if not a:
+        return {"error": f"{account!r} is not in the registry; add it after verifying the profile URL"}
+    j = reach.run("twitter", "tweets", a["handle"], "--limit", str(min(limit, 40)), timeout=90)
+    return {"account": a, "posts": j.get("items") or [], "error": j.get("error"),
+            "note": "Posts are leads. Check figures against the filing or release they refer to."}
+
+
+@server.tool()
+def x_search(query: str, limit: int = 10) -> dict:
+    """Search X. Results from unregistered accounts are unverified leads."""
+    from .sources import reach
+    official = {a["handle"].lower() for a in _registry()}
+    items = reach.x_search(query, min(limit, 40))
+    for i in items:
+        handle = str((i.get("raw") or {}).get("screen_name") or i.get("author") or "").lower()
+        i["official_account"] = handle in official
+    return {"query": query, "items": items}
+
+
+@server.tool()
+def sec_recent_filings(ticker: str, days: int = 30, form: str = "8-K") -> list[dict]:
+    """A company's recent SEC filings (default 8-K; use 6-K for foreign filers such as NBIS, TSM, ASML)
+    with item codes (2.02 results, 1.01 material agreement, 2.03 new debt) and press-release exhibits."""
+    from .sources import news
+    return news.recent_filings(ticker, days, form)
+
+
+@server.tool()
+def sec_press_release(ticker: str, accession: str) -> dict:
+    """Text of the press-release exhibits (EX-99) of one 8-K/6-K, by accession number."""
+    from .sources import news
+    return news.exhibit_text(ticker, accession)
+
+
+@server.tool()
+def company_quarterly(ticker: str, concept: str = "us-gaap:Revenues", cumulative: bool = False,
+                      last: int = 8) -> dict:
+    """Quarterly values of one XBRL concept from SEC filings. Capex:
+    us-gaap:PaymentsToAcquirePropertyPlantAndEquipment with cumulative=true."""
+    from .sources import sec
+    obs, label = sec.quarterly_series(ticker, concept, cumulative)
+    return {"source": label, "quarters": [{"period_end": str(d), "value": v} for d, v in obs[-last:]]}
+
+
+@server.tool()
+def taiwan_monthly_revenue(stock_id: str, months: int = 15) -> dict:
+    """Monthly revenue (TWD) of a TWSE/TPEx company, e.g. 2330 TSMC, 2382 Quanta, 6669 Wiwynn."""
+    from .sources import twrev
+    obs, label = twrev.monthly_revenue(stock_id, date(date.today().year - 2, 1, 1))
+    return {"source": label, "months": [{"month": str(d)[:7], "revenue": v} for d, v in obs[-months:]]}
+
+
+@server.tool()
+def official_series(provider: str, series_id: str, last: int = 24) -> dict:
+    """A government series from the agency's own endpoint: provider fred, bls or eia."""
+    from .sources import official
+    if provider == "fred":
+        obs, label, _ = official.fred_obs(series_id)
+    elif provider == "bls":
+        obs, label = official.bls_obs(series_id, date.today().year - 3, date.today().year)
+    else:
+        obs, label = official.eia_obs(series_id)
+    return {"source": label, "observations": [{"date": str(d), "value": v} for d, v in obs[-last:]]}
+
+
+@server.tool()
+def investor_13f(holder_cik: str) -> dict:
+    """Latest 13F holdings of an institutional investor by CIK (Berkshire 0001067983), top 25 by value."""
+    from openbb import obb
+    df = obb.sec.form_13f(symbol=holder_cik, provider="sec").to_dataframe()
+    top = df.groupby(["issuer", "cusip"], as_index=False)[["value", "principal_amount"]].sum() \
+            .sort_values("value", ascending=False).head(25)
+    return {"source": f"SEC 13F-HR CIK {holder_cik}", "period": str(df["period_ending"].max()),
+            "holdings": json.loads(top.to_json(orient="records"))}
+
+
+@server.tool()
+def read_url(url: str) -> dict:
+    """Full text of a public page or PDF (investor letter, IR page, agency release) via Agent Reach."""
+    from .sources import web
+    text = web.fetch_text(url)
+    return {"url": url, "text": (text or "")[:30000], "error": None if text else "could not read"}
+
+
+@server.tool()
+def watchlist_latest() -> dict:
+    """Most recent AI-compute watchlist snapshot (latest value and YoY per company/series)."""
+    files = sorted((ROOT / "data").glob("watchlist_ai_compute_*.csv"))
+    if not files:
+        return {"error": "no snapshot yet: run python -m irk.collect watchlist watchlists/ai_compute.yaml"}
+    import pandas as pd
+    df = pd.read_csv(files[-1])
+    return {"file": files[-1].name, "rows": json.loads(df.to_json(orient="records"))}
+
+
+@server.tool()
+def observation_journal() -> dict:
+    """Score the observation journal (HIT/MISS/PENDING) against official data."""
+    from .observe import Observation, run
+    spec = yaml.safe_load((ROOT / "observations" / "ai_compute.yaml").read_text(encoding="utf-8"))
+    rows = run([Observation(**o) for o in spec["observations"]])
+    return {"rows": json.loads(json.dumps(rows, default=str))}
+
+
+def _items(j: dict) -> list[dict]:
+    return j.get("items") or (j.get("result") or {}).get("items") or []
+
+
+@server.tool()
+def lead_search(query: str, platforms: str = "x,reddit,web,youtube", limit: int = 8) -> dict:
+    """Search the same keywords across X, Reddit, the web and YouTube for what people have written,
+    including second-hand mentions of paywalled research (e.g. 'SemiAnalysis H100 rental price').
+    Every result is an UNVERIFIED LEAD (tier C): use it only after two independent sources agree or a
+    primary source confirms it. Do not collect leaked full copies of paywalled reports; quote only
+    what people published themselves, with a link."""
+    from .sources import reach
+    official = {a["handle"].lower() for a in _registry()}
+    out = {}
+    for p in [x.strip() for x in platforms.split(",") if x.strip()]:
+        if p == "x":
+            j = reach.run("twitter", "search", query, "--limit", str(limit), timeout=90)
+        elif p in ("reddit", "web", "youtube"):
+            j = reach.run(p, "search", query, "--limit", str(limit), timeout=90)
+        else:
+            continue
+        items = _items(j)
+        for i in items:
+            handle = str((i.get("raw") or {}).get("screen_name") or i.get("author") or "").lower()
+            i["official_account"] = p == "x" and handle in official
+            i["tier"] = "lead"
+        out[p] = {"items": items, "error": j.get("error")}
+    return {"query": query, "results": out,
+            "rule": "Leads only. Confirm with a filing, agency data, or two independent sources."}
+
+
+@server.tool()
+def youtube_transcript(target: str, lang: str = "en") -> dict:
+    """Subtitles of a YouTube video (earnings call, keynote, conference talk) by URL or id."""
+    from .sources import reach
+    j = reach.run("youtube", "subtitle", target, "--lang", lang, timeout=180)
+    return {"target": target, "items": _items(j), "error": j.get("error")}
+
+
+@server.tool()
+def linkedin_jobs(query: str, location: str = "", limit: int = 15) -> dict:
+    """Public LinkedIn job posts, e.g. 'CoreWeave data center' to see where a company is hiring."""
+    from .sources import reach
+    args = ["linkedin", "jobs", query, "--limit", str(limit)] + (["--location", location] if location else [])
+    j = reach.run(*args, timeout=120)
+    return {"query": query, "items": _items(j), "error": j.get("error")}
+
+
+@server.tool()
+def insider_trades(ticker: str, limit: int = 50) -> dict:
+    """Recent SEC Form 3/4/5 insider transactions for a company."""
+    from openbb import obb
+    df = obb.sec.insider_trading(symbol=ticker, limit=limit, provider="sec").to_dataframe()
+    keep = [c for c in ["filing_date", "transaction_date", "owner_name", "owner_title", "transaction_type",
+                        "acquisition_or_disposition", "securities_transacted", "transaction_price",
+                        "securities_owned", "filing_url"] if c in df.columns]
+    return {"source": f"SEC Form 4 {ticker} via OpenBB",
+            "trades": json.loads(df[keep].to_json(orient="records", date_format="iso"))}
+
+
+@server.tool()
+def treasury_yields(last: int = 10) -> dict:
+    """US Treasury yield curve (Federal Reserve H.15), most recent days."""
+    from openbb import obb
+    df = obb.federal_reserve.treasury_rates().to_dataframe().tail(last)
+    return {"source": "Federal Reserve H.15 via OpenBB",
+            "rows": json.loads(df.reset_index().to_json(orient="records", date_format="iso"))}
+
+
+def main() -> None:
+    import os
+    os.chdir(ROOT)  # caches (.cache/) and data/ live in the repo, whatever directory the client starts in
+    server.run("stdio")
+
+
+if __name__ == "__main__":
+    main()

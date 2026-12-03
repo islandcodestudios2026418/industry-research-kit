@@ -74,6 +74,18 @@ An X post is a lead, never evidence: it points at a filing or release, which is 
 
 `observations/ai_compute.yaml` is a forecast journal: what was noticed, the hypothesis, the metric that settles it, and when. `python -m irk.observe observations/ai_compute.yaml` scores due entries HIT or MISS against official data and writes `reports/observations_latest.md` with the hit rate per tag. Quarterly values derived from year-to-date totals only use a pair exactly 3 months apart, so trailing-twelve-month figures (Amazon reports them) are not mistaken for year-to-date.
 
+## MCP server
+
+`python -m irk.mcp_server` exposes the kit as read-only MCP tools (stdio), built on the official [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) (25K stars): official X accounts and their posts, X search, recent SEC 8-K/6-K filings with item codes, press-release exhibit text, quarterly XBRL values, Taiwan monthly revenue, FRED/BLS/EIA series, 13F holdings, page/PDF reading, the watchlist snapshot and the observation journal.
+
+`registry/official_accounts.yaml` lists the X accounts treated as official. A handle is listed only if its X profile links to the organization's own domain, checked live with `agent-reach twitter profile`; the blue check is not used, since it can be bought. People's accounts are matched by name, follower count and bio, and marked as such. No mature X MCP server existed (the most-starred had 36 stars and needed account cookies or a paid API), so the X tools sit on Agent Reach.
+
+Register it in Claude Code:
+
+```bash
+claude mcp add issachar -- C:/Users/<you>/industry-research-kit/.venv/Scripts/python.exe -m irk.mcp_server
+```
+
 ## Run
 
 ```bash
