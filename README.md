@@ -82,11 +82,13 @@ An X post is a lead, never evidence: it points at a filing or release, which is 
 
 Market tools tie prices back to the industry: `industry_market_view` sets each watchlist company's TTM revenue growth (SEC) against its price change and price/sales, so it shows where expectations run ahead of or behind reported growth. Short interest is FINRA's official file. Prices, option chains and analyst consensus come from Yahoo Finance via [yfinance](https://github.com/ranaroussi/yfinance) (26K stars), are labeled secondary, and are used for personal research only. TradingView data is not pulled automatically: its terms forbid it.
 
-Register it in Claude Code:
+Install the package once (`.venv/Scripts/pip install -e . --no-deps`), then register the `irk-mcp` entry point in Claude Code, which works from any working directory:
 
 ```bash
-claude mcp add issachar -- C:/Users/<you>/industry-research-kit/.venv/Scripts/python.exe -m irk.mcp_server
+claude mcp add -s user issachar -- C:/Users/<you>/industry-research-kit/.venv/Scripts/irk-mcp.exe
 ```
+
+Stability notes: the X channel is the least stable (X pauses automated reading after errors), so successful results are cached in `data/x_cache/` and returned marked `stale` when a call fails. Yahoo rate-limits; empty tickers are retried individually and reported under `missing`. A page that refuses automated access (401/403/429/451, e.g. bls.gov pages) is reported as not fetched and is not re-sent through another service; use the agency's API instead.
 
 ## Run
 

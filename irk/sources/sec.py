@@ -137,6 +137,12 @@ def quarterly_series(ticker: str, concept: str, cumulative: bool = False) -> tup
     as YTD minus the previous YTD, the same rule as quarter_value()."""
     df = _company_facts(ticker)
     d = df[(df["concept"] == concept) & (df["period_type"] == "duration")].dropna(subset=["period_end"])
+    # the same period recurs in later filings as a comparative; a restated value supersedes the old one
+    order = {"Q1": 1, "Q2": 2, "Q3": 3, "Q4": 4, "FY": 4}  # "FY" sorts before "Q1" as text
+    filed = [int(y) * 10 + order.get(str(q), 0) if pd.notna(y) else 0
+             for y, q in zip(d["fiscal_year"], d["fiscal_period"])]
+    d = d.assign(_filed=filed).sort_values("_filed", kind="stable") \
+         .drop_duplicates(subset=["period_start", "period_end"], keep="last")
     facts = [Fact(float(r.numeric_value),
                   date.fromisoformat(str(r.period_start)[:10]) if pd.notna(r.period_start) else None,
                   date.fromisoformat(str(r.period_end)[:10]), "companyfacts", "XBRL", date.today())

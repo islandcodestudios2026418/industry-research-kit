@@ -1,6 +1,6 @@
 # Observation journal - AI compute supply chain
 
-Run 2026-12-03. Scored 1, hits 1 (100%).
+Run 2026-12-03. Scored 0, hits 0.
 
 | id | status | hypothesis | result | source |
 |---|---|---|---|---|
@@ -9,7 +9,3 @@ Run 2026-12-03. Scored 1, hits 1 (100%).
 | tsmc-nov | PENDING | TSMC November 2026 revenue up more than 40% YoY | check on/after 2026-12-11 |  |
 | hbm-micron-next-q | PENDING | Micron revenue for the quarter ending around 2026-12-03 up more than 100% YoY | check on/after 2027-01-15 |  |
 | neocloud-crwv-q4 | PENDING | CoreWeave Q4 2026 revenue up more than 100% YoY | check on/after 2027-03-15 |  |
-
-| tag | scored | hit rate |
-|---|---|---|
-| pipeline-test | 1 | 100% |

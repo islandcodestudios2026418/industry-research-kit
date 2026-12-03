@@ -47,15 +47,23 @@ def _get(url: str) -> str:
     return r.text
 
 
+BLOCKED = {401, 403, 429, 451}
+
+
 def fetch_text(url: str) -> str | None:
-    """trafilatura first; Agent Reach for pages it cannot read (JavaScript sites, PDFs, blocks)."""
-    text = None
-    if not url.lower().split("?")[0].endswith(".pdf"):
+    """trafilatura first; Agent Reach only for pages it cannot parse (JavaScript sites, PDFs).
+
+    A site that refuses automated access (401/403/429/451) is reported as not fetched: the
+    request is not re-sent through another service to get around the refusal."""
+    is_pdf = url.lower().split("?")[0].endswith(".pdf")
+    if not is_pdf:
         try:
             text = trafilatura.extract(_get(url), include_tables=True, favor_recall=True)
-        except Exception:
-            text = None
-    if not text:
-        from . import reach
-        text = reach.read(url)
-    return text or None
+            if text:
+                return text
+        except Exception as e:
+            status = getattr(getattr(e, "response", None), "status_code", None)
+            if status in BLOCKED:
+                return None
+    from . import reach
+    return reach.read(url)

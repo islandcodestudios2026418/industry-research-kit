@@ -6,7 +6,7 @@ from datetime import datetime
 
 from jinja2 import Environment
 
-from .models import Claim, Evidence, Verdict
+from .models import Claim, Verdict
 
 COLORS = {"VERIFIED": "#2e7d32", "CORRECTED": "#b71c1c", "OUTDATED": "#e65100", "CORROBORATED": "#558b2f",
           "CONTESTED": "#6a1b9a", "SINGLE_SOURCE": "#b26a00", "MISQUOTED": "#c62828", "UNVERIFIABLE": "#616161"}

@@ -12,10 +12,24 @@ from datetime import date, timedelta
 import pandas as pd
 
 
-def prices(tickers: list[str], start: date) -> pd.DataFrame:
+def prices(tickers: list[str], start: date, retries: int = 2) -> pd.DataFrame:
+    """Adjusted closes. Yahoo rate-limits and sometimes returns an empty column for a valid ticker
+    ('possibly delisted'); each empty ticker is retried on its own before it is left empty."""
+    import time
+
     import yfinance as yf
     df = yf.download(tickers, start=start.isoformat(), auto_adjust=True, progress=False)["Close"]
-    return df if isinstance(df, pd.DataFrame) else df.to_frame(tickers[0])
+    df = df if isinstance(df, pd.DataFrame) else df.to_frame(tickers[0])
+    for t in tickers:
+        for attempt in range(retries):
+            if t in df and df[t].notna().any():
+                break
+            time.sleep(2 * (attempt + 1))
+            h = yf.Ticker(t).history(start=start.isoformat(), auto_adjust=True)["Close"]
+            if not h.empty:
+                h.index = h.index.tz_localize(None)
+                df = df.drop(columns=[t], errors="ignore").join(h.rename(t), how="outer")
+    return df
 
 
 def pct_change_over(series: pd.Series, days: int) -> float | None:

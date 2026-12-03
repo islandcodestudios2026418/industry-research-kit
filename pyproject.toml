@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "industry-research-kit"
+version = "0.3.0"
+description = "Claim verification and official-source research tools for the AI compute supply chain"
+license = "MIT"
+requires-python = ">=3.10"
+
+[project.scripts]
+irk-mcp = "irk.mcp_server:main"
+
+[tool.setuptools.packages.find]
+include = ["irk*"]

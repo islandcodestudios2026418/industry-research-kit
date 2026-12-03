@@ -70,7 +70,7 @@ def bls_rows_to_obs(rows: list[dict]) -> list[tuple[date, float]]:
             out.append((date(y, 3 * int(p[1:]) - 2, 1), v))
         elif p in ("A01", "M13"):
             out.append((date(y, 1, 1), v))
-    return out
+    return sorted(out)
 
 
 def holdings_total(df: pd.DataFrame, cusip: str, field: str) -> float | None:

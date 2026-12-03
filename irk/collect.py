@@ -15,7 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -66,7 +66,7 @@ def watchlist(path: str) -> int:
                 try:
                     obs, label = fetch_item(it)
                     last_d, last_v = obs[-1]
-                    base = pick(obs, last_d - __import__("datetime").timedelta(days=OFFSET_DAYS["yoy"]))
+                    base = pick(obs, last_d - timedelta(days=OFFSET_DAYS["yoy"]))
                     row.update(status="OK", source=label, latest_period=last_d, latest_value=last_v,
                                yoy_pct=round((last_v / base[1] - 1) * 100, 1) if base and base[1] else None)
                 except Exception as e:

@@ -9,9 +9,10 @@ X posts are leads; filings and agency data are evidence. Every result carries it
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import pandas as pd
 import yaml
 from mcp.server.mcpserver import MCPServer
 
@@ -26,6 +27,21 @@ server = MCPServer(
         "official accounts, are leads to be checked against a filing or release, never evidence by "
         "themselves. Quote the source returned with each result."),
 )
+
+
+def _x_cache(key: str, items: list[dict]) -> tuple[list[dict], dict]:
+    """X is the least stable channel. Save every successful result; when a call fails, return the
+    last saved result marked stale, with when it was fetched, instead of nothing."""
+    path = ROOT / "data" / "x_cache" / f"{key}.json"
+    if items:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"fetched": datetime.now(timezone.utc).isoformat(), "items": items},
+                                   ensure_ascii=False), encoding="utf-8")
+        return items, {}
+    if path.exists():
+        c = json.loads(path.read_text(encoding="utf-8"))
+        return c["items"], {"stale": True, "fetched": c["fetched"]}
+    return [], {}
 
 
 def _registry() -> list[dict]:
@@ -56,7 +72,8 @@ def official_posts(account: str, limit: int = 10) -> dict:
     if not a:
         return {"error": f"{account!r} is not in the registry; add it after verifying the profile URL"}
     j = reach.run("twitter", "tweets", a["handle"], "--limit", str(min(limit, 40)), timeout=90)
-    return {"account": a, "posts": j.get("items") or [], "error": j.get("error"),
+    posts, stale = _x_cache(f"posts_{a['handle']}", j.get("items") or [])
+    return {"account": a, "posts": posts, "error": j.get("error"), **stale,
             "note": "Posts are leads. Check figures against the filing or release they refer to."}
 
 
@@ -247,7 +264,7 @@ def industry_market_view(link: str = "") -> dict:
                 names.setdefault(it["ticker"], (lk["name"], it["name"]))
     if not names:
         return {"error": f"no US companies in link {link!r}"}
-    px = market.prices(list(names), date.today().replace(year=date.today().year - 1) - __import__("datetime").timedelta(days=10))
+    px = market.prices(list(names), date.today() - timedelta(days=375))
     rows = []
     for tk, (lk, nm) in names.items():
         row = {"ticker": tk, "name": nm.split(" capex")[0].split(" revenue")[0], "link": lk}
@@ -296,12 +313,17 @@ def market_prices(tickers: str, days: int = 365) -> dict:
     """Daily closing prices (adjusted) for comma-separated tickers, with 3-month and 1-year change."""
     from .sources import market
     tk = [t.strip().upper() for t in tickers.split(",") if t.strip()]
-    df = market.prices(tk, date.today() - __import__("datetime").timedelta(days=days + 10))
-    return {"source": "Yahoo via yfinance (secondary)",
-            "summary": {t: {"last": round(float(df[t].dropna().iloc[-1]), 2),
-                            "chg_3m_pct": market.pct_change_over(df[t], 91),
-                            "chg_1y_pct": market.pct_change_over(df[t], 365)} for t in tk if t in df},
-            "last_date": str(df.index[-1].date())}
+    df = market.prices(tk, date.today() - timedelta(days=days + 10))
+    summary, missing = {}, []
+    for t in tk:
+        s = df[t].dropna() if t in df else pd.Series(dtype=float)
+        if s.empty:
+            missing.append(t)
+            continue
+        summary[t] = {"last": round(float(s.iloc[-1]), 2), "last_date": str(s.index[-1].date()),
+                      "chg_3m_pct": market.pct_change_over(s, 91), "chg_1y_pct": market.pct_change_over(s, 365)}
+    return {"source": "Yahoo via yfinance (secondary)", "summary": summary,
+            "missing": missing, "note": "missing = no data from Yahoo after retries (rate limit or bad ticker)"}
 
 
 def main() -> None:

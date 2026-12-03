@@ -143,7 +143,7 @@ def test_bls_rows():
             {"year": "2026", "period": "M13", "value": "1"},
             {"year": "2026", "period": "Q3", "value": "2.5"},
             {"year": "2026", "period": "M09", "value": "-"}]
-    assert bls_rows_to_obs(rows) == [(date(2026, 10, 1), 159119.0), (date(2026, 1, 1), 1.0), (date(2026, 7, 1), 2.5)]
+    assert bls_rows_to_obs(rows) == [(date(2026, 1, 1), 1.0), (date(2026, 7, 1), 2.5), (date(2026, 10, 1), 159119.0)]
 
 
 def test_13f_position_sums_rows():
@@ -184,3 +184,33 @@ def test_ttm_growth_and_price_change():
     assert ttm_growth(q[:5])[1] is None
     s = pd.Series([100.0, 150.0], index=pd.to_datetime(["2025-12-01", "2026-12-01"]))
     assert pct_change_over(s, 365) == 50.0
+
+
+# ---------- review fixes ----------
+from irk.sources import web as webmod
+
+
+def test_bls_rows_sorted_oldest_first():
+    rows = [{"year": "2026", "period": "M10", "value": "3"}, {"year": "2026", "period": "M08", "value": "1"}]
+    assert [d.month for d, _ in bls_rows_to_obs(rows)] == [8, 10]
+
+
+def test_blocked_site_is_not_routed_around(monkeypatch):
+    class Resp:
+        status_code = 403
+    err = Exception("403"); err.response = Resp()
+    def boom(url): raise err
+    called = []
+    monkeypatch.setattr(webmod, "_get", boom)
+    import irk.sources.reach as reach
+    monkeypatch.setattr(reach, "read", lambda url: called.append(url) or "text")
+    assert webmod.fetch_text("https://example.com/a") is None and not called
+    assert webmod.fetch_text("https://example.com/r.pdf") == "text"  # PDFs go to the reader
+
+
+def test_x_cache_returns_stale_copy(tmp_path, monkeypatch):
+    import irk.mcp_server as ms
+    monkeypatch.setattr(ms, "ROOT", tmp_path)
+    assert ms._x_cache("k", [{"t": 1}]) == ([{"t": 1}], {})
+    items, meta = ms._x_cache("k", [])
+    assert items == [{"t": 1}] and meta["stale"] is True
