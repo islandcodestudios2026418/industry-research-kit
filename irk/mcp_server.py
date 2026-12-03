@@ -226,6 +226,84 @@ def treasury_yields(last: int = 10) -> dict:
             "rows": json.loads(df.reset_index().to_json(orient="records", date_format="iso"))}
 
 
+REV_CONCEPTS = ["us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:Revenues"]
+
+
+@server.tool()
+def industry_market_view(link: str = "") -> dict:
+    """For each US company in the AI-compute watchlist (or one link, e.g. 'Servers', 'Neoclouds'):
+    TTM revenue and its YoY growth from SEC filings, market cap, price/sales, and 3-month and 1-year
+    price change. 'gap' = 1-year price change minus TTM revenue growth: a large positive gap means
+    the market has priced in more than reported growth so far; negative means less."""
+    from .collect import fetch_item
+    from .sources import market
+    spec = yaml.safe_load((ROOT / "watchlists" / "ai_compute.yaml").read_text(encoding="utf-8"))
+    names = {}
+    for lk in spec["links"]:
+        if link and link.lower() not in lk["name"].lower():
+            continue
+        for it in lk["items"]:
+            if it["kind"] == "sec_quarter":
+                names.setdefault(it["ticker"], (lk["name"], it["name"]))
+    if not names:
+        return {"error": f"no US companies in link {link!r}"}
+    px = market.prices(list(names), date.today().replace(year=date.today().year - 1) - __import__("datetime").timedelta(days=10))
+    rows = []
+    for tk, (lk, nm) in names.items():
+        row = {"ticker": tk, "name": nm.split(" capex")[0].split(" revenue")[0], "link": lk}
+        try:
+            q, _ = fetch_item({"kind": "sec_quarter", "ticker": tk, "concept": REV_CONCEPTS})
+            ttm, g = market.ttm_growth(q)
+            mc = market.market_cap(tk)
+            row.update(ttm_revenue=ttm, ttm_revenue_growth_pct=g, market_cap=mc,
+                       price_to_sales=round(mc / ttm, 1) if mc and ttm else None,
+                       price_3m_pct=market.pct_change_over(px[tk], 91) if tk in px else None,
+                       price_1y_pct=market.pct_change_over(px[tk], 365) if tk in px else None)
+            if row["price_1y_pct"] is not None and g is not None:
+                row["gap"] = round(row["price_1y_pct"] - g, 1)
+        except Exception as e:
+            row["error"] = str(e)[:150]
+        rows.append(row)
+    return {"rows": rows, "sources": "revenue: SEC XBRL (primary); prices and market cap: Yahoo via yfinance (secondary)",
+            "caution": "Price/sales and the gap describe expectations, not value; compare within a link."}
+
+
+@server.tool()
+def short_interest(ticker: str, last: int = 6) -> dict:
+    """FINRA short interest (official, twice monthly): shares short, change, days to cover."""
+    from .sources import market
+    df = market.short_interest(ticker).tail(last)
+    return {"source": f"FINRA short interest {ticker} via OpenBB",
+            "rows": json.loads(df.to_json(orient="records", date_format="iso"))}
+
+
+@server.tool()
+def options_implied_move(ticker: str, min_days: int = 7) -> dict:
+    """Move the options market prices in by the first expiry at least min_days out (ATM straddle / spot)."""
+    from .sources import market
+    return market.implied_move(ticker, min_days)
+
+
+@server.tool()
+def analyst_consensus(ticker: str) -> dict:
+    """Analyst price targets, rating and revenue estimates (Yahoo via yfinance, secondary)."""
+    from .sources import market
+    return json.loads(json.dumps(market.consensus(ticker), default=str))
+
+
+@server.tool()
+def market_prices(tickers: str, days: int = 365) -> dict:
+    """Daily closing prices (adjusted) for comma-separated tickers, with 3-month and 1-year change."""
+    from .sources import market
+    tk = [t.strip().upper() for t in tickers.split(",") if t.strip()]
+    df = market.prices(tk, date.today() - __import__("datetime").timedelta(days=days + 10))
+    return {"source": "Yahoo via yfinance (secondary)",
+            "summary": {t: {"last": round(float(df[t].dropna().iloc[-1]), 2),
+                            "chg_3m_pct": market.pct_change_over(df[t], 91),
+                            "chg_1y_pct": market.pct_change_over(df[t], 365)} for t in tk if t in df},
+            "last_date": str(df.index[-1].date())}
+
+
 def main() -> None:
     import os
     os.chdir(ROOT)  # caches (.cache/) and data/ live in the repo, whatever directory the client starts in

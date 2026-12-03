@@ -11,3 +11,4 @@ pytest
 openbb==5.0.0
 fredapi
 mcp>=2.3
+yfinance

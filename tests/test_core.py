@@ -172,3 +172,15 @@ def test_observation_yoy_hit_and_miss():
     assert evaluate(obs, date(2026, 10, 1), "yoy", Expect(direction="up", threshold_pct=40))["status"] == "MISS"
     assert evaluate(obs, date(2026, 11, 1), "yoy", Expect(direction="up"))["status"] == "NO_DATA"
     assert evaluate(obs, date(2026, 10, 1), "level", Expect(direction="down", level=125))["status"] == "MISS"
+
+
+# ---------- market helpers ----------
+from irk.sources.market import pct_change_over, ttm_growth
+
+
+def test_ttm_growth_and_price_change():
+    q = [(date(2025, m, 1), 10.0) for m in (1, 4, 7, 10)] + [(date(2026, m, 1), 15.0) for m in (1, 4, 7, 10)]
+    assert ttm_growth(q) == (60.0, 50.0)
+    assert ttm_growth(q[:5])[1] is None
+    s = pd.Series([100.0, 150.0], index=pd.to_datetime(["2025-12-01", "2026-12-01"]))
+    assert pct_change_over(s, 365) == 50.0

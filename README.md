@@ -80,6 +80,8 @@ An X post is a lead, never evidence: it points at a filing or release, which is 
 
 `registry/official_accounts.yaml` lists the X accounts treated as official. A handle is listed only if its X profile links to the organization's own domain, checked live with `agent-reach twitter profile`; the blue check is not used, since it can be bought. People's accounts are matched by name, follower count and bio, and marked as such. No mature X MCP server existed (the most-starred had 36 stars and needed account cookies or a paid API), so the X tools sit on Agent Reach.
 
+Market tools tie prices back to the industry: `industry_market_view` sets each watchlist company's TTM revenue growth (SEC) against its price change and price/sales, so it shows where expectations run ahead of or behind reported growth. Short interest is FINRA's official file. Prices, option chains and analyst consensus come from Yahoo Finance via [yfinance](https://github.com/ranaroussi/yfinance) (26K stars), are labeled secondary, and are used for personal research only. TradingView data is not pulled automatically: its terms forbid it.
+
 Register it in Claude Code:
 
 ```bash
