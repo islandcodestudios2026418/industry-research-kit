@@ -1,0 +1,55 @@
+title: Observation journal - AI compute supply chain
+# Seed entries written by Claude on 2026-12-03 from the watchlist run (data/watchlist_ai_compute_*.csv).
+# They are starting hypotheses to test the method, not the user's views: edit, delete or add your own.
+# metric.target: the month (first day) or quarter end being judged. compare: yoy / qoq / mom / level.
+observations:
+- id: pipeline-test-quanta-oct
+  date: 2026-12-03
+  observed: Quanta October 2026 revenue was already published when this entry was written.
+  source: TWSE monthly revenue
+  hypothesis: Quanta October 2026 revenue up more than 50% YoY (already known; tests the scoring only)
+  metric: {kind: tw_revenue, stock_id: "2382", target: 2026-10-01}
+  compare: yoy
+  expect: {direction: up, threshold_pct: 50}
+  check_after: 2026-12-03
+  tags: [pipeline-test]
+- id: capex-to-odm-wiwynn
+  date: 2026-12-03
+  observed: Hyperscaler capex in the quarter to 2026-09-30 roughly doubled YoY (MSFT +103%, GOOGL +114%, META +80%).
+  source: SEC XBRL companyfacts via watchlist
+  hypothesis: Wiwynn (rack servers for hyperscalers) December 2026 revenue up more than 30% YoY
+  metric: {kind: tw_revenue, stock_id: "6669", target: 2026-12-01}
+  compare: yoy
+  expect: {direction: up, threshold_pct: 30}
+  check_after: 2027-01-12
+  tags: [capex-to-supplier, servers, TW]
+- id: tsmc-nov
+  date: 2026-12-03
+  observed: TSMC October 2026 revenue up 59.7% YoY.
+  source: TWSE monthly revenue
+  hypothesis: TSMC November 2026 revenue up more than 40% YoY
+  metric: {kind: tw_revenue, stock_id: "2330", target: 2026-11-01}
+  compare: yoy
+  expect: {direction: up, threshold_pct: 40}
+  check_after: 2026-12-11
+  tags: [foundry, momentum, TW]
+- id: hbm-micron-next-q
+  date: 2026-12-03
+  observed: Micron revenue for the quarter to 2026-09-03 was up 379% YoY (HBM and DRAM pricing).
+  source: SEC XBRL companyfacts via watchlist
+  hypothesis: Micron revenue for the quarter ending around 2026-12-03 up more than 100% YoY
+  metric: {kind: sec_quarter, ticker: MU, concept: us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax, target: 2026-12-03}
+  compare: yoy
+  expect: {direction: up, threshold_pct: 100}
+  check_after: 2027-01-15
+  tags: [memory, momentum, US]
+- id: neocloud-crwv-q4
+  date: 2026-12-03
+  observed: CoreWeave capex in Q3 2026 was $9.441B, up 295% YoY; capacity coming online feeds revenue with a lag.
+  source: SEC 10-Q (verified in claims/neocloud_2026q4.yaml)
+  hypothesis: CoreWeave Q4 2026 revenue up more than 100% YoY
+  metric: {kind: sec_quarter, ticker: CRWV, concept: us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax, target: 2026-12-31}
+  compare: yoy
+  expect: {direction: up, threshold_pct: 100}
+  check_after: 2027-03-15
+  tags: [capex-to-revenue, neocloud, US]

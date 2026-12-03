@@ -12,6 +12,7 @@ from datetime import date
 
 import pandas as pd
 from edgar import Company, set_identity
+from tenacity import retry, stop_after_attempt, wait_exponential
 
 # SEC asks automated clients to identify themselves. Use a generic identity; never a personal email.
 set_identity(os.environ.get("IRK_SEC_IDENTITY", "industry-research-kit research-bot@example.com"))
@@ -53,27 +54,23 @@ def _months(f: Fact) -> int:
 
 
 def quarter_value(facts: list[Fact], period_end: date, cumulative: bool) -> tuple[float | None, str]:
-    """Value for the 3-month period ending `period_end`."""
+    """Value for the 3-month period ending `period_end`.
+
+    A 3-month fact is used as is. Otherwise the quarter is YTD(this quarter) - YTD(previous
+    quarter), and only from a pair with the same start that differs by exactly 3 months.
+    That rule rejects trailing-twelve-month figures (Amazon reports TTM cash flows), which
+    would otherwise be mistaken for a year-to-date total."""
     direct = [f for f in facts if f.end == period_end and _months(f) == 3]
-    if direct and not cumulative:
+    if direct:
         f = direct[0]
         return f.value, f"{f.form} {f.accession} (3 months to {f.end})"
-    ytd = [f for f in facts if f.end == period_end and _months(f) > 3]
-    if not ytd:
-        if direct:
-            return direct[0].value, f"{direct[0].form} {direct[0].accession}"
-        return None, "no fact for period"
-    cur = max(ytd, key=_months)
-    if _months(cur) == 3:
-        return cur.value, f"{cur.form} {cur.accession}"
-    prev_end_candidates = [f for f in facts if f.start == cur.start and f.end < cur.end]
-    if not prev_end_candidates:
-        if _months(cur) <= 3:
-            return cur.value, f"{cur.form} {cur.accession}"
-        return None, f"YTD {cur.value:,.0f} found but no earlier YTD to subtract"
-    prev = max(prev_end_candidates, key=lambda f: f.end)
-    return cur.value - prev.value, (f"derived: YTD to {cur.end} ({cur.value:,.0f}, {cur.accession}) "
-                                    f"- YTD to {prev.end} ({prev.value:,.0f}, {prev.accession})")
+    for cur in sorted((f for f in facts if f.end == period_end and _months(f) > 3), key=_months):
+        prev = [f for f in facts if f.start == cur.start and f.end < cur.end and _months(cur) - _months(f) == 3]
+        if prev:
+            pv = prev[0]
+            return cur.value - pv.value, (f"derived: YTD to {cur.end} ({cur.value:,.0f}, {cur.accession}) "
+                                          f"- YTD to {pv.end} ({pv.value:,.0f}, {pv.accession})")
+    return None, "no 3-month fact and no YTD pair 3 months apart"
 
 
 def latest(facts: list[Fact], measure: str, cumulative: bool) -> tuple[date | None, float | None, str]:
@@ -126,3 +123,28 @@ def filing_text_evidence(ticker: str, form: str, filed_from: date, filed_to: dat
                 return {"found": True, "source": f"SEC {form} {filing.accession_no} {att.document} "
                                                   f"(filed {filing.filing_date})", "snippet": snip}
     return {"found": False, "source": f"searched {len(checked)} exhibits", "snippet": None}
+
+
+@retry(stop=stop_after_attempt(4), wait=wait_exponential(min=2, max=20), reraise=True)
+def _company_facts(ticker: str) -> pd.DataFrame:
+    return Company(ticker).get_facts().to_pandas()
+
+
+def quarterly_series(ticker: str, concept: str, cumulative: bool = False) -> tuple[list[tuple[date, float]], str]:
+    """Every 3-month value of one XBRL concept from SEC companyfacts (one request per company).
+
+    Cash-flow concepts are year-to-date in 10-Qs; with cumulative=True each quarter is derived
+    as YTD minus the previous YTD, the same rule as quarter_value()."""
+    df = _company_facts(ticker)
+    d = df[(df["concept"] == concept) & (df["period_type"] == "duration")].dropna(subset=["period_end"])
+    facts = [Fact(float(r.numeric_value),
+                  date.fromisoformat(str(r.period_start)[:10]) if pd.notna(r.period_start) else None,
+                  date.fromisoformat(str(r.period_end)[:10]), "companyfacts", "XBRL", date.today())
+             for r in d.itertuples()]
+    ends = sorted({f.end for f in facts if _months(f) in (3, 6, 9, 12)})
+    out = []
+    for end in ends:
+        v, _ = quarter_value(facts, end, cumulative)
+        if v is not None:
+            out.append((end, v))
+    return out, f"SEC XBRL {ticker} {concept} (companyfacts)"

@@ -152,3 +152,23 @@ def test_13f_position_sums_rows():
     assert holdings_total(df, "037833100", "value") == 15.0
     assert holdings_total(df, "037833100", "shares") == 3
     assert holdings_total(df, "NOPE", "value") is None
+
+
+def test_ttm_is_not_mistaken_for_ytd():
+    # Amazon-style filing: Q1 3-month value plus a trailing-twelve-month figure ending the same day
+    facts = [F(24.3e9, "2025-01-01", "2025-03-31"), F(90e9, "2024-04-01", "2025-03-31"),
+             F(55e9, "2025-01-01", "2025-06-30"), F(110e9, "2024-07-01", "2025-06-30")]
+    assert quarter_value(facts, date(2025, 3, 31), True)[0] == 24.3e9
+    assert quarter_value(facts, date(2025, 6, 30), True)[0] == 55e9 - 24.3e9
+
+
+# ---------- observation journal ----------
+from irk.observe import Expect, evaluate
+
+
+def test_observation_yoy_hit_and_miss():
+    obs = [(date(2025, 10, 1), 100.0), (date(2026, 9, 1), 120.0), (date(2026, 10, 1), 130.0)]
+    assert evaluate(obs, date(2026, 10, 1), "yoy", Expect(direction="up", threshold_pct=20))["status"] == "HIT"
+    assert evaluate(obs, date(2026, 10, 1), "yoy", Expect(direction="up", threshold_pct=40))["status"] == "MISS"
+    assert evaluate(obs, date(2026, 11, 1), "yoy", Expect(direction="up"))["status"] == "NO_DATA"
+    assert evaluate(obs, date(2026, 10, 1), "level", Expect(direction="down", level=125))["status"] == "MISS"

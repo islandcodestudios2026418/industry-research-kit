@@ -34,7 +34,7 @@ Rules: primary filings settle numbers. Support counts **once per registrable dom
 | [requests-cache](https://github.com/requests-cache/requests-cache) | 1.5K | On-disk HTTP cache: reproducible re-runs, polite to sites |
 | [tenacity](https://github.com/jd/tenacity) | 8.8K | Retries with exponential backoff |
 | [Jinja](https://github.com/pallets/jinja) | 11.8K | Verification report rendering |
-| [pytest](https://github.com/pytest-dev/pytest) | 14.8K | 20 offline tests (number parsing, YTD→quarter, every verdict rule) |
+| [pytest](https://github.com/pytest-dev/pytest) | 14.8K | 26 offline tests (number parsing, YTD→quarter, TTM rejection, every verdict rule, journal scoring) |
 
 | [OpenBB](https://github.com/OpenBB-finance/OpenBB) | 76K | SEC 13F holdings, Form 4 insider trades, Federal Reserve rates (repo moved to `openbq-org/OpenBB` in 2026-09; installed only from PyPI `openbb==5.0.0`) |
 | [fredapi](https://github.com/mortada/fredapi) | 1.7K | FRED series plus first-release values (revision check) when `IRK_FRED_API_KEY` is set |
@@ -67,6 +67,12 @@ Raw data for analysis goes to `data/` (git-ignored), with a `.source.txt` next t
 ```
 
 An X post is a lead, never evidence: it points at a filing or release, which is then checked itself. Agent Reach's web reader sends the URL to Jina Reader (a third party), so only public URLs go through it.
+
+## Watchlist and observation journal
+
+`watchlists/ai_compute.yaml` maps the AI-compute supply chain by link and country (US hyperscalers, neoclouds, accelerators, memory, Taiwan foundry/ODM/PCB/cooling, power, prices). `python -m irk.collect watchlist watchlists/ai_compute.yaml` pulls the latest quarter (SEC XBRL companyfacts) or month (TWSE/TPEx revenue via [FinMind](https://github.com/FinMind/FinMind), 3.0K stars) for each item, with the YoY change. Items without an official API yet (Korea HBM makers, Japanese equipment makers, ASML, Census) are listed as gaps.
+
+`observations/ai_compute.yaml` is a forecast journal: what was noticed, the hypothesis, the metric that settles it, and when. `python -m irk.observe observations/ai_compute.yaml` scores due entries HIT or MISS against official data and writes `reports/observations_latest.md` with the hit rate per tag. Quarterly values derived from year-to-date totals only use a pair exactly 3 months apart, so trailing-twelve-month figures (Amazon reports them) are not mistaken for year-to-date.
 
 ## Run
 

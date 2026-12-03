@@ -7,8 +7,8 @@ The industry is read as a chain. Money flows downstream, physical limits push up
 |---|---|---|---|
 | **Demand: hyperscaler capex** | MSFT, GOOGL, AMZN, META, ORCL spend, the biggest single driver | 10-Q/10-K cash-flow capex, guidance in 8-K earnings releases | Wired (edgartools): needs claims for each company |
 | **Neocloud economics** | Revenue, backlog (RPO), capex, debt | 10-Q/10-K XBRL, 8-K credit agreements, 424B prospectuses | Revenue/RPO/capex wired; debt terms gap |
-| **Chips & packaging** | NVDA/AMD/AVGO supply, TSMC CoWoS | NVDA 10-Q, TSMC monthly revenue (TWSE MOPS), TSMC 6-K | NVDA wired; TSMC monthly revenue gap (FinMind candidate) |
-| **Trade flows** | Server and GPU imports, Taiwan exports | Census USA Trade (HS 8471/8473/8542), Taiwan MOF export stats | Gap |
+| **Chips & packaging** | NVDA/AMD/AVGO supply, TSMC CoWoS | NVDA 10-Q, TSMC monthly revenue (TWSE MOPS), TSMC 6-K | Wired: NVDA/AVGO/AMD/MRVL/MU (XBRL), TSMC/ASE/Alchip/GUC monthly revenue (FinMind). Korea HBM (SK hynix, Samsung): gap, OpenDART key |
+| **Trade flows** | Server and GPU imports, Taiwan exports | Census USA Trade (HS 8471/8473/8542), Taiwan MOF export stats | Gap: Census API now requires a free key; Korea total exports via FRED wired |
 | **Construction** | Data-center construction spending | Census Value of Construction Put in Place (data-center category) | Gap: Census API, free key |
 | **Power: supply** | New generation, retirements | EIA-860M planned generators, EIA electricity sales/prices | Wired via EIA API (needs key) |
 | **Power: grid access** | Interconnection queues, large-load deals | ISO queues (PJM, ERCOT, MISO), FERC dockets, PJM capacity auction results | Gap: gridstatus is below the 1K-star bar; FERC eLibrary has no API |

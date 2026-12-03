@@ -6,6 +6,7 @@
   python -m irk.collect treasury                    # Treasury yield curve (Federal Reserve)
   python -m irk.collect read https://.../letter.pdf # investor letter / report text via Agent Reach
   python -m irk.collect x "from:BLS_gov payrolls"   # leads from official X accounts (needs login)
+  python -m irk.collect watchlist watchlists/ai_compute.yaml   # latest value + YoY for every link
 
 Every file records where it came from in its name and in a .source.txt next to it.
 """
@@ -31,6 +32,54 @@ def _save(df: pd.DataFrame, name: str, source: str) -> Path:
     return path
 
 
+def fetch_item(it: dict) -> tuple[list, str]:
+    """One watchlist item -> observations. With a list of concepts, the one with the most recent
+    data wins (companies switch tags over time, e.g. NVDA moved from RevenueFromContract... to Revenues)."""
+    from .observe import Metric, fetch
+    concepts = it.get("concept")
+    best: tuple[list, str] = ([], "no data")
+    for concept in (concepts if isinstance(concepts, list) else [concepts]):
+        m = Metric(kind=it["kind"], stock_id=it.get("stock_id"), ticker=it.get("ticker"), concept=concept,
+                   cumulative=it.get("cumulative", False), provider=it.get("provider"),
+                   series_id=it.get("series_id"), target=date.today())
+        obs, label = fetch(m)
+        if obs and (not best[0] or obs[-1][0] > best[0][-1][0]):
+            best = (obs, label)
+    if not best[0]:
+        raise RuntimeError("no data for any concept")
+    return best
+
+
+def watchlist(path: str) -> int:
+    """Latest value and YoY change for every item; manual items are listed as gaps."""
+    import yaml
+    from .observe import OFFSET_DAYS, pick
+    spec = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    rows = []
+    for link in spec["links"]:
+        for it in link["items"]:
+            row = {"link": link["name"], "relevance": link["relevance"], "name": it["name"],
+                   "country": it["country"], "kind": it["kind"]}
+            if it["kind"] == "manual":
+                row.update(status="GAP", source=it.get("source", ""))
+            else:
+                try:
+                    obs, label = fetch_item(it)
+                    last_d, last_v = obs[-1]
+                    base = pick(obs, last_d - __import__("datetime").timedelta(days=OFFSET_DAYS["yoy"]))
+                    row.update(status="OK", source=label, latest_period=last_d, latest_value=last_v,
+                               yoy_pct=round((last_v / base[1] - 1) * 100, 1) if base and base[1] else None)
+                except Exception as e:
+                    row.update(status="ERROR", source=str(e)[:150])
+            rows.append(row)
+            print(f"{row['status']:<6} {row['country']:<3} {row['name'][:34]:<34} "
+                  f"{row.get('latest_period', '')} {row.get('yoy_pct', '')}")
+    df = pd.DataFrame(rows)
+    out = _save(df.set_index("name"), "watchlist_" + Path(path).stem, f"watchlist {path}")
+    print("saved", out)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -40,8 +89,11 @@ def main(argv=None) -> int:
     sub.add_parser("treasury")
     r = sub.add_parser("read"); r.add_argument("url")
     x = sub.add_parser("x"); x.add_argument("query"); x.add_argument("--limit", type=int, default=20)
+    w = sub.add_parser("watchlist"); w.add_argument("path")
     a = ap.parse_args(argv)
 
+    if a.cmd == "watchlist":
+        return watchlist(a.path)
     if a.cmd == "series":
         from .sources import official
         if a.provider == "fred":
