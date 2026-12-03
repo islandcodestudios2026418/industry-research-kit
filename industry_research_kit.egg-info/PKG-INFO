@@ -1,8 +1,0 @@
-Metadata-Version: 2.4
-Name: industry-research-kit
-Version: 0.3.0
-Summary: Claim verification and official-source research tools for the AI compute supply chain
-License-Expression: MIT
-Requires-Python: >=3.10
-License-File: LICENSE
-Dynamic: license-file

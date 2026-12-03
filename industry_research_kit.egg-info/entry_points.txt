@@ -1,2 +1,0 @@
-[console_scripts]
-irk-mcp = irk.mcp_server:main
