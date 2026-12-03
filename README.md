@@ -36,7 +36,37 @@ Rules: primary filings settle numbers. Support counts **once per registrable dom
 | [Jinja](https://github.com/pallets/jinja) | 11.8K | Verification report rendering |
 | [pytest](https://github.com/pytest-dev/pytest) | 14.8K | 20 offline tests (number parsing, YTD→quarter, every verdict rule) |
 
-Candidates evaluated but not wired in yet: [Docling](https://github.com/docling-project/docling) (71K, for PDF industry reports), [Crawl4AI](https://github.com/unclecode/crawl4ai) (88K, for JavaScript-rendered pages such as nebius.com that trafilatura cannot read), [OpenBB](https://github.com/OpenBB-finance/OpenBB) (76K, market data), [fredapi](https://github.com/mortada/fredapi) (1.7K, macro series).
+| [OpenBB](https://github.com/OpenBB-finance/OpenBB) | 76K | SEC 13F holdings, Form 4 insider trades, Federal Reserve rates (repo moved to `openbq-org/OpenBB` in 2026-09; installed only from PyPI `openbb==5.0.0`) |
+| [fredapi](https://github.com/mortada/fredapi) | 1.7K | FRED series plus first-release values (revision check) when `IRK_FRED_API_KEY` is set |
+| [Agent Reach](https://github.com/Panniantong/Agent-Reach) | 117K | Fallback reader for JavaScript pages and PDFs (investor letters, institutional reports); X posts from official accounts as leads. Installed separately with `uv tool` (CLI, not a pip dependency) |
+
+Candidates evaluated but not wired in yet: [Docling](https://github.com/docling-project/docling) (71K, for PDF industry reports), [Crawl4AI](https://github.com/unclecode/crawl4ai) (88K, for JavaScript-rendered pages such as nebius.com that trafilatura cannot read), [FinMind](https://github.com/FinMind/FinMind) (3.0K, Taiwan monthly revenue and exports), [gridstatus](https://github.com/gridstatus/gridstatus) (459 stars, below the 1K bar: ISO interconnection queues and load).
+
+## Official sources
+
+Claims can name an official series or filing as their primary source (see `claims/official_demo.yaml`):
+
+```yaml
+primary: {kind: series, provider: fred, series_id: PAYEMS, obs_date: 2026-09-01, scale: 1000}
+primary: {kind: series, provider: bls, series_id: CES0000000001, obs_date: 2026-10-01, scale: 1000}
+primary: {kind: series, provider: eia, series_id: ELEC.SALES.US-ALL.M, obs_date: 2026-08-01}
+primary: {kind: sec_13f, ticker: '0001067983', cusip: '037833100', period_end: 2026-09-30, field: shares}
+```
+
+Series are read from the agency's own endpoint. Free keys, set as environment variables in your own shell: `IRK_FRED_API_KEY` (adds the revision check), `IRK_BLS_API_KEY` (v2 limits instead of 25 queries/day), `IRK_EIA_API_KEY` (required for EIA). FRED and BLS work without a key.
+
+Raw data for analysis goes to `data/` (git-ignored), with a `.source.txt` next to each file:
+
+```bash
+.venv/Scripts/python -m irk.collect series fred PAYEMS
+.venv/Scripts/python -m irk.collect holders 0001067983      # latest 13F of a big investor
+.venv/Scripts/python -m irk.collect insiders CRWV           # Form 4 insider trades
+.venv/Scripts/python -m irk.collect treasury
+.venv/Scripts/python -m irk.collect read https://www.berkshirehathaway.com/letters/2024ltr.pdf
+.venv/Scripts/python -m irk.collect x "from:BLS_gov payrolls"   # needs your X login in Agent Reach
+```
+
+An X post is a lead, never evidence: it points at a filing or release, which is then checked itself. Agent Reach's web reader sends the URL to Jina Reader (a third party), so only public URLs go through it.
 
 ## Run
 
@@ -50,7 +80,7 @@ SEC requests use a generic identity; set `IRK_SEC_IDENTITY="name contact"` to us
 
 ## License and third-party software
 
-MIT-licensed (see `LICENSE`). No third-party code is bundled: pip installs the dependencies from `requirements.txt`, and each keeps its own license. The direct dependencies are edgartools (MIT), trafilatura (Apache-2.0), ddgs (MIT), DuckDB (MIT), Pydantic (MIT), requests-cache (BSD-2-Clause), tenacity (Apache-2.0), Jinja2 (BSD-3-Clause), PyYAML (MIT) and pytest (MIT). A scan of all 72 installed packages found no GPL or AGPL licenses.
+MIT-licensed (see `LICENSE`). No third-party code is bundled: pip installs the dependencies from `requirements.txt`, and each keeps its own license. The direct dependencies are edgartools (MIT), trafilatura (Apache-2.0), ddgs (MIT), DuckDB (MIT), Pydantic (MIT), requests-cache (BSD-2-Clause), tenacity (Apache-2.0), Jinja2 (BSD-3-Clause), PyYAML (MIT) and pytest (MIT). OpenBB (Apache-2.0) and fredapi (Apache-2.0) were added on 2026-12-03. A scan of all 244 installed packages found one GPL package: codespell (GPL-2.0), a spelling linter pulled in by `openbb-devtools`. The kit never imports it and nothing is redistributed. No AGPL licenses.
 
 Data: SEC EDGAR filings are public. Cited pages are fetched only to check whether they state a figure. Their contents stay in the git-ignored local cache and are never redistributed; reports contain only URLs, figures and verdicts. Sites that block automated access are recorded as "could not fetch", and no attempt is made to get around the block.
 

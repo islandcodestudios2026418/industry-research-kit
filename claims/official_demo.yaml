@@ -1,0 +1,31 @@
+title: Official-source checks — government series and 13F (demo, Dec 2026)
+claims:
+- id: us_payrolls_sep
+  statement: US nonfarm payrolls were about 159.1 million in September 2026
+  entity: US economy
+  period: '2026-09'
+  value: 159.1e6
+  unit: persons
+  tolerance_pct: 0.1
+  primary: {kind: series, provider: fred, series_id: PAYEMS, obs_date: 2026-09-01, scale: 1000}
+- id: us_payrolls_oct_bls
+  statement: US nonfarm payrolls were about 159.3 million in October 2026 (BLS)
+  entity: US economy
+  period: '2026-10'
+  value: 159.3e6
+  unit: persons
+  tolerance_pct: 0.1
+  primary: {kind: series, provider: bls, series_id: CES0000000001, obs_date: 2026-10-01, scale: 1000}
+- id: brk_aapl_value_q3
+  statement: Berkshire Hathaway's Apple stake was worth about $75.9B at 2026-09-30
+  entity: Berkshire Hathaway
+  period: '2026-09-30'
+  value: 75.9e9
+  primary: {kind: sec_13f, ticker: '0001067983', cusip: '037833100', period_end: 2026-09-30, field: value}
+- id: brk_aapl_shares_q3
+  statement: Berkshire held 300 million Apple shares at 2026-09-30
+  entity: Berkshire Hathaway
+  period: '2026-09-30'
+  value: 300e6
+  unit: shares
+  primary: {kind: sec_13f, ticker: '0001067983', cusip: '037833100', period_end: 2026-09-30, field: shares}

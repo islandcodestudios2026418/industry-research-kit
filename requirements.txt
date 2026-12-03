@@ -8,3 +8,5 @@ tenacity
 jinja2
 pyyaml
 pytest
+openbb==5.0.0
+fredapi

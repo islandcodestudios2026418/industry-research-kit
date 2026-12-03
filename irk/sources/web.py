@@ -48,8 +48,14 @@ def _get(url: str) -> str:
 
 
 def fetch_text(url: str) -> str | None:
-    try:
-        html = _get(url)
-    except Exception:
-        return None
-    return trafilatura.extract(html, include_tables=True, favor_recall=True) or None
+    """trafilatura first; Agent Reach for pages it cannot read (JavaScript sites, PDFs, blocks)."""
+    text = None
+    if not url.lower().split("?")[0].endswith(".pdf"):
+        try:
+            text = trafilatura.extract(_get(url), include_tables=True, favor_recall=True)
+        except Exception:
+            text = None
+    if not text:
+        from . import reach
+        text = reach.read(url)
+    return text or None

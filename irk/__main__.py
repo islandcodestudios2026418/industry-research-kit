@@ -10,7 +10,7 @@ import yaml
 from .ledger import Ledger
 from .models import Claim, Evidence, Status, Tier
 from .report import render
-from .sources import sec
+from .sources import official, sec
 from .verify import gather_web_evidence, judge
 
 
@@ -40,6 +40,16 @@ def main(argv=None) -> int:
                                            c.value, c.keywords, c.tolerance_pct, c.unit)
             ev.append(Evidence(claim_id=c.id, source=hit["source"], domain="sec.gov", tier=Tier.A,
                                value=c.value, found_in_text=hit["found"], snippet=hit["snippet"]))
+        elif c.primary and c.primary.kind in ("series", "sec_13f"):
+            p = c.primary
+            try:
+                primary = (official.series_value(p.provider, p.series_id, p.obs_date, p.scale)
+                           if p.kind == "series" else
+                           official.form13f_value(p.ticker, p.cusip, p.period_end, p.field))
+            except Exception as e:  # missing key, agency API down: say so, never guess
+                primary = {"value": None, "source": f"{p.kind} lookup failed: {e}"}
+            if p.kind == "series":
+                p.period_end = p.obs_date  # judge() compares latest_end with period_end for OUTDATED
         v = judge(c, ev, primary, derived_inputs=best if c.formula else None)
         verdicts[c.id] = v
         if v.best_value is not None and v.status not in (Status.CONTESTED, Status.MISQUOTED):

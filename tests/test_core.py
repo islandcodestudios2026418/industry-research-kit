@@ -115,3 +115,40 @@ def test_derived_ratio_recomputed():
 ])
 def test_other_units(text, unit, expected):
     assert any(close(v, expected, 0.5) for v, _, _ in extract_amounts(text, unit))
+
+
+# ---------- official series & 13F ----------
+from irk.sources.official import bls_rows_to_obs, holdings_total, series_lookup
+import pandas as pd
+
+
+def test_series_lookup_scales_and_flags_newer():
+    obs = [(date(2026, 9, 1), 159000.0), (date(2026, 10, 1), 159119.0)]
+    r = series_lookup(obs, date(2026, 9, 1), scale=1000, label="FRED PAYEMS")
+    assert r["value"] == 159_000_000 and r["latest_end"] == date(2026, 10, 1)
+    assert series_lookup(obs, date(2026, 8, 1))["value"] is None
+
+
+def test_series_claim_outdated_when_newer_observation():
+    c = Claim(id="p", statement="", entity="US", value=159e6, unit="persons",
+              primary=PrimarySpec(kind="series", provider="fred", series_id="PAYEMS",
+                                  obs_date=date(2026, 9, 1), period_end=date(2026, 9, 1)))
+    r = series_lookup([(date(2026, 9, 1), 159000.0), (date(2026, 10, 1), 159119.0)],
+                      date(2026, 9, 1), scale=1000)
+    assert judge(c, [], r).status == Status.OUTDATED
+
+
+def test_bls_rows():
+    rows = [{"year": "2026", "period": "M10", "value": "159,119"},
+            {"year": "2026", "period": "M13", "value": "1"},
+            {"year": "2026", "period": "Q3", "value": "2.5"},
+            {"year": "2026", "period": "M09", "value": "-"}]
+    assert bls_rows_to_obs(rows) == [(date(2026, 10, 1), 159119.0), (date(2026, 1, 1), 1.0), (date(2026, 7, 1), 2.5)]
+
+
+def test_13f_position_sums_rows():
+    df = pd.DataFrame({"cusip": ["037833100", "037833100", "XXX"],
+                       "value": [10.0, 5.0, 99.0], "principal_amount": [1, 2, 3]})
+    assert holdings_total(df, "037833100", "value") == 15.0
+    assert holdings_total(df, "037833100", "shares") == 3
+    assert holdings_total(df, "NOPE", "value") is None
