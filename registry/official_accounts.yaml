@@ -3,6 +3,7 @@
 #   profile_url_domain - the X profile links to the organization's own domain (strongest)
 #   name_bio_followers - no own-domain link; name, bio and follower count match (weaker, re-check)
 # The blue check is not used: it can be bought. A post is a lead, never evidence.
+# Not listed yet (profile lookup failed twice, handle unconfirmed): TSMC, Foxconn, Lambda, Crusoe, Eaton.
 # Rejected: @eaton is a personal account (links eaton.fyi), not Eaton Corporation.
 accounts:
 # --- companies: demand, neoclouds, chips, memory, servers, networking, power ---
@@ -29,6 +30,13 @@ accounts:
 - {name: SK hynix, handle: SKhynix, ticker: "000660.KS", group: company, domain: skhynix.com, verified_by: name_bio_followers, followers: 23842}
 - {name: Qualcomm Research, handle: QCOMResearch, ticker: QCOM, group: company, domain: qualcomm.com, verified_by: profile_url_domain, followers: 69039}
 # --- US agencies ---
+- {name: Bureau of Labor Statistics, handle: BLS_gov, group: agency, domain: bls.gov, verified_by: profile_url_domain, followers: 113856}
+- {name: Energy Information Administration, handle: EIAgov, group: agency, domain: eia.gov, verified_by: profile_url_domain, followers: 187159}
+- {name: Federal Reserve Board, handle: federalreserve, group: agency, domain: federalreserve.gov, verified_by: profile_url_domain, followers: 1611073}
+- {name: SEC, handle: SECGov, group: agency, domain: sec.gov, verified_by: profile_url_domain, followers: 809895}
+- {name: Census Bureau, handle: uscensusbureau, group: agency, domain: census.gov, verified_by: profile_url_domain, followers: 130719}
+- {name: Department of Commerce, handle: CommerceGov, group: agency, domain: commerce.gov, verified_by: profile_url_domain, followers: 461519}
+- {name: Bureau of Economic Analysis, handle: BEA_News, group: agency, domain: bea.gov, verified_by: profile_url_domain, followers: 47194}
 - {name: FERC, handle: FERC, group: agency, domain: ferc.gov, verified_by: profile_url_domain, followers: 45436}
 - {name: US Department of Energy, handle: ENERGY, group: agency, domain: energy.gov, verified_by: profile_url_domain, followers: 908039}
 - {name: US Treasury, handle: USTreasury, group: agency, domain: treasury.gov, verified_by: profile_url_domain, followers: 1169139}
