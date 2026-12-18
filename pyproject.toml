@@ -8,9 +8,13 @@ version = "0.3.0"
 description = "Claim verification and official-source research tools for the AI compute supply chain"
 license = "MIT"
 requires-python = ">=3.10"
+dynamic = ["dependencies"]
 
 [project.scripts]
 irk-mcp = "irk.mcp_server:main"
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
 
 [tool.setuptools.packages.find]
 include = ["irk*"]

@@ -1,5 +1,7 @@
 # industry-research-kit
 
+[![tests](https://github.com/islandcodestudios2026418/industry-research-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/islandcodestudios2026418/industry-research-kit/actions/workflows/tests.yml)
+
 A claim-verification pipeline for industry research. A number is not trusted because it appears in an article. It goes into a ledger, gets checked against the **primary filing** wherever one exists, has every cited page **re-read to confirm it actually states the number**, and receives a verdict that can be traced back to what was fetched, when, and why.
 
 Built for data-center / AI-compute research (neoclouds, power, capacity), where secondary write-ups routinely copy each other, round aggressively, and mix up periods.
