@@ -5,7 +5,9 @@ tenacity retries transient failures, trafilatura extracts the article body.
 """
 from __future__ import annotations
 
-from urllib.parse import urlparse
+import ipaddress
+import socket
+from urllib.parse import urljoin, urlparse
 
 import requests_cache
 import trafilatura
@@ -40,11 +42,41 @@ def tier(url: str, entity_domains: list[str]) -> str:
     return "C"
 
 
-@retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=10), reraise=True)
+class UnsafeURL(ValueError):
+    pass
+
+
+def check_public_url(url: str) -> None:
+    """Refuse anything but http(s) to a public address.
+
+    read_url is an MCP tool: a model that has read a hostile page can be steered into
+    calling it on http://169.254.169.254/ (cloud credentials), localhost admin ports
+    or a LAN device. Every redirect hop is checked too."""
+    p = urlparse(url)
+    if p.scheme not in ("http", "https") or not p.hostname:
+        raise UnsafeURL(f"only http(s) URLs with a host: {url!r}")
+    try:
+        infos = socket.getaddrinfo(p.hostname, p.port or (443 if p.scheme == "https" else 80))
+    except socket.gaierror as e:
+        raise UnsafeURL(f"cannot resolve {p.hostname}") from e
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        if not ip.is_global or ip.is_multicast:
+            raise UnsafeURL(f"{p.hostname} resolves to non-public address {ip}")
+
+
+@retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=10), reraise=True,
+       retry=lambda rs: not isinstance(rs.outcome.exception(), UnsafeURL) if rs.outcome.failed else False)
 def _get(url: str) -> str:
-    r = _session.get(url, timeout=25)
-    r.raise_for_status()
-    return r.text
+    for _ in range(6):
+        check_public_url(url)
+        r = _session.get(url, timeout=25, allow_redirects=False)
+        if r.is_redirect and r.headers.get("location"):
+            url = urljoin(url, r.headers["location"])
+            continue
+        r.raise_for_status()
+        return r.text
+    raise requests_cache.requests.TooManyRedirects(url)
 
 
 BLOCKED = {401, 403, 429, 451}
@@ -55,6 +87,10 @@ def fetch_text(url: str) -> str | None:
 
     A site that refuses automated access (401/403/429/451) is reported as not fetched: the
     request is not re-sent through another service to get around the refusal."""
+    try:
+        check_public_url(url)
+    except UnsafeURL:
+        return None
     is_pdf = url.lower().split("?")[0].endswith(".pdf")
     if not is_pdf:
         try:
